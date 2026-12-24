@@ -266,9 +266,14 @@ function layout(d){
       if(r&&(!best||r.size>best.size*1.05)) best=r;
     }
     if(best){const n=best.L.length,p=n>3?67.5/(n-1):ROW; best.L.forEach((l,i)=>line(l,best.size,x,BASE+i*p))}
-    const y=h-BH, q=(dt?233.4:197)/BW*w, bx=dt?q-20.4:q-25, lw=bx-15-M, lo=dt?4:0;
+    // 只有日期没有价格时（solo），日期占用克价的位置：标题、年、月日三行，竖线和 Q 也用没有日期时的位置
+    const solo=dt&&!d.tPrice&&!d.priceName&&!d.price, both=dt&&!solo;
+    const y=h-BH, q=(both?233.4:197)/BW*w, bx=both?q-20.4:q-25, lw=bx-15-M, lo=both?4:0;
     if(d.tPrice||d.priceName||d.price||dt) R.push([bx,152+y,1,81.5+lo,1]);   // 左边什么都没有时不画竖线
-    if(!dt){
+    if(solo){
+      put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,19,lw),M,167.86+y);
+      put('date',dt[0],NR,500,20,M+.7,205.05+y); put('date',dt[1]+'.'+dt[2],NR,500,20,M+.7,h-M+.1);
+    }else if(!dt){
       put('tPrice',d.tPrice,CN,700,fit(d.tPrice,CN,700,19,lw),M,167.86+y);
       const pk=Math.min(1,fit(d.priceName,NR,500,19,lw)/19,lw/Math.max(1,pr.w)), ps=19*pk;
       put('priceName',d.priceName,NR,500,ps,M,205.05+y); if(d.price) price(M+.7*pk-pr.first*pk,h-M+.1,pk);
@@ -280,7 +285,7 @@ function layout(d){
       if(d.price) price(M-l0*k+px*k,181.1+y,k);
       put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,16,lw),M+.3,212+y); put('date',dt.join('.'),NR,500,18,M+.6,h-M+4.1);
     }
-    put('tQ',d.tQ,SP,600,fit(d.tQ,SP,600,25,right-q),q,168.7+(dt?.3:0)+y);
+    put('tQ',d.tQ,SP,600,fit(d.tQ,SP,600,25,right-q),q,168.7+(both?.3:0)+y);
     const wl=d.tRoast?inkW(d.tRoast,CN,700)*15.5:0, wl2=d.tBean?inkW(d.tBean,CN,700)*15.5:0, v1=d.roast?inkW(d.roast,NR,500)*19:0, v2=d.bean?inkW(d.bean,NR,500)*19:0;
     const c2=Math.max(48,wl+12,v1+23), k=Math.min(1,(right-q)/(c2+Math.max(wl2,v2)));
     put('tRoast',d.tRoast,CN,700,15.5*k,q,205.07+lo+y); put('tBean',d.tBean,CN,700,15.5*k,q+c2*k,205.07+lo+y);
