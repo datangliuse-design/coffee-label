@@ -217,6 +217,8 @@ function layout(d){
   // 烘焙日期：关掉或没填时，两种版式都和原来完全一样
   const dt=d.dateOn&&/^\d{4,}-\d\d-\d\d$/.test(d.date||'')?d.date.split('-'):null;
   const names=[['origin',d.origin],['variety',d.variety],['process',d.process]].filter(x=>x[1]);
+  // 价格说明的字号：填中文时和「烘焙日期」一样大，英文用 19
+  const pz=CJK.test(d.priceName)?(d.style==='A'?14:16):19;
   if(d.style==='A'){
     // Q 方块：横边 = 烘焙，竖边 = 生豆，黑色面积 = Q
     const B=80,x0=w-M-B,y1=M+B, a=clamp(ratio(d.roast)??0,0,1),b=clamp(ratio(d.bean)??0,0,1), bw=B*a,bh=B*b;
@@ -242,17 +244,17 @@ function layout(d){
     const best=three&&two&&three.size>two.size*1.05?three:two;
     if(best){const n=best.L.length,p=n===3?22:33.6; best.L.forEach((l,i)=>line(l,best.size,M,198.1+by-(n-1-i)*p))}
     const pi=d.priceName?ink(d.priceName,NR,500):null; ctx.font=`500 200px ${NR}`;
-    const px=pi?ctx.measureText(d.priceName).width/200*19+4.6:0, l0=pi?pi.l*19:pr.first, r0=d.price?px+pr.last:pi?pi.r*19:0;
+    const px=pi?ctx.measureText(d.priceName).width/200*pz+4.6:0, l0=pi?pi.l*pz:pr.first, r0=d.price?px+pr.last:pi?pi.r*pz:0;
     if(!dt){
       const pk=Math.min(1,cw/Math.max(1,r0-l0)), py=h-M-1.2;
-      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:19*pk,x:M-l0*pk,y:py,fill:'#000'});
+      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:pz*pk,x:M-l0*pk,y:py,fill:'#000'});
       if(d.price) price(M-l0*pk+px*pk,py,pk);
     }else{
       // 价格｜烘焙日期 排成一行：先收紧竖线两边的空，再整行缩小，右边不超过页边
-      const md=dt[1]+'.'+dt[2], y=h-M-.1, tw=d.tDate?inkW(d.tDate,CN,600)*14:0, dw=inkW(md,NR,500)*20, dg=tw?5:0;
+      const md=(d.priceName||d.price?dt.slice(1):dt).join('.'), y=h-M-.1, tw=d.tDate?inkW(d.tDate,CN,600)*14:0, dw=inkW(md,NR,500)*20, dg=tw?5:0;
       const left=Math.max(0,r0-l0), right=tw+dg+dw, gap=left?clamp((cw-left-right-1)/2,8,11.6):0, bar=left?1:0;
       const k=Math.min(1,cw/(left+gap*2+bar+right)), x2=M+(left+gap*2+bar)*k;
-      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:19*k,x:M-l0*k,y,fill:'#000'});
+      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:pz*k,x:M-l0*k,y,fill:'#000'});
       if(d.price) price(M-l0*k+px*k,y,k);
       if(left) R.push([M+(left+gap)*k,y-12*k,1,15*k,1]);   // 往下盖过中文字的底部
       put('tDate',d.tDate,CN,600,14*k,x2,y); put('date',md,NR,500,20*k,x2+(tw+dg)*k,y);
@@ -266,22 +268,22 @@ function layout(d){
       if(r&&(!best||r.size>best.size*1.05)) best=r;
     }
     if(best){const n=best.L.length,p=n>3?67.5/(n-1):ROW; best.L.forEach((l,i)=>line(l,best.size,x,BASE+i*p))}
-    // 只有日期没有价格时（solo），日期占用克价的位置：标题、年、月日三行，竖线和 Q 也用没有日期时的位置
+    // 只有日期没有价格时（solo），日期排在左下：标题和「烘焙、生豆」同一行，年月日和数字同一行，竖线和 Q 也用没有日期时的位置
     const solo=dt&&!d.tPrice&&!d.priceName&&!d.price, both=dt&&!solo;
     const y=h-BH, q=(both?233.4:197)/BW*w, bx=both?q-20.4:q-25, lw=bx-15-M, lo=both?4:0;
     if(d.tPrice||d.priceName||d.price||dt) R.push([bx,152+y,1,81.5+lo,1]);   // 左边什么都没有时不画竖线
     if(solo){
-      put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,19,lw),M,167.86+y);
-      put('date',dt[0],NR,500,20,M+.7,205.05+y); put('date',dt[1]+'.'+dt[2],NR,500,20,M+.7,h-M+.1);
+      put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,16,lw),M+.3,205.07+y);
+      const ds=dt.join('.'); put('date',ds,NR,500,fit(ds,NR,500,20,lw),M+.7,h-M+.1);
     }else if(!dt){
       put('tPrice',d.tPrice,CN,700,fit(d.tPrice,CN,700,19,lw),M,167.86+y);
-      const pk=Math.min(1,fit(d.priceName,NR,500,19,lw)/19,lw/Math.max(1,pr.w)), ps=19*pk;
+      const pk=Math.min(1,fit(d.priceName,NR,500,pz,lw)/pz,lw/Math.max(1,pr.w)), ps=pz*pk;
       put('priceName',d.priceName,NR,500,ps,M,205.05+y); if(d.price) price(M+.7*pk-pr.first*pk,h-M+.1,pk);
     }else{
       put('tPrice',d.tPrice,CN,700,fit(d.tPrice,CN,700,16,lw),M,157+y);
       const pi=d.priceName?ink(d.priceName,NR,500):null; ctx.font=`500 200px ${NR}`;
-      const px=pi?ctx.measureText(d.priceName).width/200*19+5.6:0, l0=pi?pi.l*19:pr.first, r0=d.price?px+pr.last:pi?pi.r*19:0, k=Math.min(1,lw/Math.max(1,r0-l0));
-      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:19*k,x:M-l0*k,y:181.1+y,fill:'#000'});
+      const px=pi?ctx.measureText(d.priceName).width/200*pz+5.6:0, l0=pi?pi.l*pz:pr.first, r0=d.price?px+pr.last:pi?pi.r*pz:0, k=Math.min(1,lw/Math.max(1,r0-l0));
+      if(pi) T.push({k:'priceName',t:d.priceName,fam:NR,wt:500,size:pz*k,x:M-l0*k,y:181.1+y,fill:'#000'});
       if(d.price) price(M-l0*k+px*k,181.1+y,k);
       put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,16,lw),M+.3,212+y); put('date',dt.join('.'),NR,500,18,M+.6,h-M+4.1);
     }
@@ -350,7 +352,7 @@ function align(){const n=now(); DOT.forEach((b,i)=>b.setAttribute('aria-current'
 const go=n=>VIEW.scrollTo({left:clamp(n,0,1)*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 function paint(){
   f.date.disabled=f.tDate.disabled=!f.dateOn.checked;
-  const dp=/^\d{4,}-\d\d-\d\d$/.test(f.date.value)?f.date.value.split('-'):null; $('dshow').textContent=dp?(f.style.value==='A'?dp.slice(1):dp).join('.'):'选日期';
+  const dp=/^\d{4,}-\d\d-\d\d$/.test(f.date.value)?f.date.value.split('-'):null; $('dshow').textContent=dp?(f.style.value==='A'&&f.priceOn.checked&&(f.priceName.value.trim()||f.price.value.trim())?dp.slice(1):dp).join('.'):'选日期';
   f.priceName.disabled=f.price.disabled=!f.priceOn.checked;
   f.tPrice.disabled=f.style.value==='A'||!f.priceOn.checked;   // 方块版没有「克价」
   const d=read(), L=layout(d), w=[];
