@@ -56,10 +56,11 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #sug b{font-weight:400;color:#777;align-self:stretch;display:flex;align-items:center;justify-content:center;width:36px}#sug b:hover{color:#111}
 #sug [aria-selected=true]{background:#e9e9e7}@media(hover:hover){#sug [role=option]:hover{background:#f1f1ef}}
 @media(pointer:coarse){#sug [role=option]{min-height:44px;font-size:16px}#sug b{width:44px}}
-#dim{font-size:13px;color:var(--mut)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{padding:5px 12px;font-size:14px}
+#dim{font-size:13px;color:var(--mut)}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{padding:5px 12px 5px 10px;font-size:14px;display:flex;align-items:center;gap:6px;flex:none}
 #histbox{border:0;padding:0;border-radius:8px;width:min(94vw,520px);max-height:min(calc(100vh - 144px - 2*env(safe-area-inset-bottom)),760px);max-height:min(calc(100dvh - 144px - 2*env(safe-area-inset-bottom)),760px);overflow:hidden;color:#111}#histbox[open]{display:flex;flex-direction:column}#histbox::backdrop{background:#0008}
 .hh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #ddd}.hh h2{font-size:17px;margin:0}.hh button{padding:5px 12px;font-size:14px}
 #histlist{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}#histlist li{display:flex;border-bottom:1px solid #eee}
+#histlist .day{position:sticky;top:0;z-index:1;display:block;padding:6px 16px;background:#f3f3f1;border:0;font-size:13px;font-weight:600;color:#444;font-variant-numeric:tabular-nums}#histlist li:has(+.day){border-bottom:0}
 #histlist button{border:0;border-radius:0}#histlist [data-load]{flex:1;min-width:0;text-align:left;padding:10px 0 10px 16px;display:grid;gap:1px}
 #histlist strong{font-weight:600;overflow-wrap:anywhere}#histlist span,#histlist time{font-size:13px;color:#555;overflow-wrap:anywhere}
 #histlist .x{width:52px;flex:none;color:#666;font-size:18px}#histlist button:focus-visible{outline-offset:-3px}@media(hover:hover){#histlist button:hover{background:#f1f1ef}}
@@ -92,6 +93,15 @@ legend{padding:0}input,select{font-size:15px}
 #histlist span i{font-style:normal;white-space:nowrap}#histh:focus{outline:0}
 button{border-radius:8px;transition:background .12s}@media(hover:hover){button:not(:disabled):hover{background:#f3f3f1}button.p:not(:disabled):hover{background:#333}}
 #sug{border-radius:8px;border-color:var(--ln)}
+.cx{display:block;position:relative;margin-top:5px}.cx input{margin:0;padding-right:32px}
+.cx button.clr,.cx button.clr:hover{position:absolute;top:0;right:0;bottom:0;width:34px;min-height:0;padding:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23bdbdb8'/%3E%3Cpath d='m5.4 5.4 5.2 5.2m0-5.2-5.2 5.2' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.cx input:placeholder-shown+button.clr,.cx input:disabled+button.clr{display:none}
+.ph,.pair{display:grid;grid-template-columns:1fr 1fr}.ph{gap:10px}.pf:has([name=price]:disabled) label[for]{color:#999}
+.pair{position:relative;margin-top:5px;border:1px solid var(--ln);border-radius:7px;background:#fff;transition:border-color .12s}.pair>*{min-width:0}
+.pair::after{content:"";position:absolute;left:50%;top:9px;bottom:9px;width:1px;background:#dcdcd8}
+.pair .cx{margin:0}.pair .cx input{border:0;background:none;min-height:38px;border-radius:7px}.pair .cx input:focus,.pair .cx input:focus-visible{outline:0}.pair .cx+.cx input{padding-left:14px}
+.pair:focus-within{border-color:#111;outline:1px solid #111}.pair:has(:disabled){background:#eee;border-color:#ddd}@media(hover:hover){.pair:not(:focus-within):not(:has(:disabled)):hover{border-color:#8b8b87}}
+@media(max-width:1180px),(pointer:coarse){.pair .cx input{min-height:42px}}
 /* iPad 横竖屏、横放的手机：左右两栏，控件加大到手指好点；标签靠上，不被键盘挡住 */
 @media(max-width:1180px){
 body{grid-template-columns:minmax(290px,38%) 1fr}
@@ -112,7 +122,7 @@ main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16
 #stage{--gap:12px;--peek:18px;width:calc(100% + 32px);margin:0 -16px}#view{height:min(32vh,calc((100vw - 60px)/var(--ar,1.333)))}
 #info{min-height:0}.hint,.nav{display:none}#dots{margin:-6px 0 -10px}#dots button{min-height:44px}#dots button::after{bottom:6px}
 #sug{display:flex;gap:8px;overflow:auto hidden;padding:8px 16px;border:0;border-radius:0;border-bottom:1px solid #ddd;box-shadow:0 6px 10px #0001;scrollbar-width:none}
-#sug [role=option]{flex:none;border:1px solid #bbb;border-radius:22px;padding:0 0 0 14px}#sug [role=option]>:last-child{padding-right:14px}#sug span{white-space:nowrap}#sug [role=option]>b:last-child{padding:0;width:40px}
+#sug [role=option]{position:relative;flex:none;border:1px solid #bbb;border-radius:17px;padding:0 0 0 12px;min-height:34px;font-size:15px;gap:0}#sug [role=option]::before{content:"";position:absolute;inset:-8px -4px}#sug [role=option]>:last-child{padding-right:12px}#sug span{white-space:nowrap}#sug [role=option]>b{position:relative}#sug [role=option]>b:last-child{padding:0;width:32px}
 form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
 form.typing .act{position:static}
@@ -123,12 +133,12 @@ form.typing .act{position:static}
 @media print{body{display:block;background:#fff;min-height:0}form,main,dialog,#toast{display:none!important}#sheets{display:block}#sheets svg{display:block;break-after:page}#sheets svg:last-child{break-after:auto}}
 </style><style id="page"></style></head><body>
 <form id="f" onsubmit="return false">
-<div class="top"><div><h1>咖啡豆标签</h1><div id="dim"></div></div><button type="button" id="hist">历史记录</button></div>
+<div class="top"><div><h1>咖啡豆标签</h1><div id="dim"></div></div><button type="button" id="hist"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 5.6A6.5 6.5 0 1 1 2 8.6M2.3 2.6v3.2h3.2M8.5 5v3.7l2.4 1.5"/></svg>历史记录</button></div>
 <input type="hidden" name="style" value="A">
 <label>豆名<input name="origin"></label>
 <div class="r"><label>豆种<input name="variety"></label><label>处理法<input name="process"></label></div>
-<div class="r"><label>烘焙系数（0–1）<input name="roast" inputmode="decimal"></label><label>生豆质量（0–1）<input name="bean" inputmode="decimal"></label></div>
-<div class="r"><div><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格说明</label><input name="priceName" aria-label="价格说明"></div><label>价格<input name="price"></label></div>
+<div class="r"><label>烘焙系数（0–1.0）<input name="roast" inputmode="decimal"></label><label>生豆质量（0–1.0）<input name="bean" inputmode="decimal"></label></div>
+<div class="pf"><div class="ph"><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格说明</label><label for="priceIn">价格</label></div><div class="pair"><input name="priceName" aria-label="价格说明"><input name="price" id="priceIn" aria-label="价格"></div></div>
 <div class="r"><div><label class="c sw sm"><input name="dateOn" type="checkbox" role="switch">烘焙日期</label><div class="db"><input name="date" type="date" aria-label="烘焙日期"><span id="dshow" aria-hidden="true"></span></div></div></div>
 <details><summary>标注文字</summary><div class="r"><label>烘焙<input name="tRoast"></label><label>生豆<input name="tBean"></label><label>Q<input name="tQ"></label><label>克价（只用于分栏）<input name="tPrice"></label><label>烘焙日期<input name="tDate"></label></div></details>
 <hr>
@@ -158,9 +168,9 @@ const BW=340.2,BH=255.1,M=25,ROW=33.75,BASE=45.1;
 const SP="Spectral,'Noto Serif SC','Songti SC',serif", NR="Newsreader,'Noto Serif SC','Songti SC',serif", NS=NR.replace('Newsreader','NewsreaderS'), NU=NS, CN="'Noto Serif SC','Songti SC',serif";
 const THIN=.36;      // logo 收细的量：用白边把笔画两侧各收掉一半，防渗墨；0 = 原来的粗细
 const MIN=1.05;       // 大写字母或汉字低于这个高度（mm）就提醒
-const TODAY=(()=>{const t=new Date();return [t.getFullYear(),t.getMonth()+1,t.getDate()].map(v=>String(v).padStart(2,'0')).join('-')})();
+const today=()=>{const t=new Date();return [t.getFullYear(),t.getMonth()+1,t.getDate()].map(v=>String(v).padStart(2,'0')).join('-')};
 const BOOL=['bold','dateOn','priceOn'];
-const DEF={style:'A',origin:'Chechele',variety:'Heirloom',process:'Natural',priceName:'Greenbean',price:'0.2 RMB/g',roast:'0.9',bean:'0.8',tRoast:'烘焙',tBean:'生豆',tQ:'Q',tPrice:'克价',tDate:'烘焙日期',date:TODAY,dateOn:false,priceOn:true,preset:'40×30',w:40,h:30,n:1,dpi:'300',bold:false};
+const DEF={style:'A',origin:'Chechele',variety:'Heirloom',process:'Natural',priceName:'Greenbean',price:'0.2 RMB/g',roast:'0.9',bean:'0.8',tRoast:'烘焙',tBean:'生豆',tQ:'Q',tPrice:'克价',tDate:'烘焙日期',date:today(),dateOn:false,priceOn:true,preset:'40×30',w:40,h:30,n:1,dpi:'300',bold:false};
 const TEXT=['origin','variety','process','priceName','price','roast','bean','tRoast','tBean','tQ','tPrice','tDate'];
 const f=document.getElementById('f'), $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -182,16 +192,17 @@ function tokens(fields){
 const join=ts=>ts.map((t,i)=>(i&&t.sp?' ':'')+t.c).join('');
 // 拆成 n 行，返回字最大的拆法；优先在两项信息之间换行
 function wrap(ts,n,cw,max,lock){
-  let best=null;
-  const go=(from,left,lines,nat)=>{
+  let best=null; const W={}, wid=(a,b)=>W[a+'_'+b]??(W[a+'_'+b]=inkW(join(ts.slice(a,b)),SP,500));
+  const go=(from,left,cuts,nat,wmax)=>{
+    if(best&&Math.min(max,cw/wmax)*1.1+ts.length*.001<=best.score) return;   // 再怎么拆也不会更大
     if(left===1){
-      const L=[...lines,ts.slice(from)], w=Math.max(...L.map(l=>inkW(join(l),SP,500)));
-      const size=Math.min(max,cw/w), score=size*(nat?1.1:1)*(L.some((l,i)=>i&&!l[0].sp)?.75:1)+(L.length>1?L[0].length*.001:0);
-      if(!best||score>best.score) best={L,size,score}; return;
+      const c=[...cuts,from,ts.length], w=Math.max(wmax,wid(from,ts.length)), size=Math.min(max,cw/w);
+      const score=size*(nat?1.1:1)*(cuts.some((a,i)=>i&&!ts[a].sp)||(cuts.length&&!ts[from].sp)?.75:1)+(cuts.length?(c[1]-c[0])*.001:0);
+      if(!best||score>best.score) best={L:c.slice(0,-1).map((a,i)=>ts.slice(a,c[i+1])),size,score}; return;
     }
-    for(let i=from+1;i<=ts.length-left+1;i++) if(!lock||ts[i].first||ts[from].k===ts[i-1].k) go(i,left-1,[...lines,ts.slice(from,i)],nat&&ts[i].first);
+    for(let i=from+1;i<=ts.length-left+1;i++) if(!lock||ts[i].first||ts[from].k===ts[i-1].k) go(i,left-1,[...cuts,from],nat&&ts[i].first,Math.max(wmax,wid(from,i)));
   };
-  if(ts.length>=n&&n>0) go(0,n,[],true);
+  if(ts.length>=n&&n>0) go(0,n,[],true,0);
   return best;
 }
 function layout(d){
@@ -362,7 +373,7 @@ function paint(){
   $('dim').textContent=`${d.w} × ${d.h} mm`;
   const small=L.T.filter(t=>t.k&&t.size*L.s*(CJK.test(t.t)?.9:.66)<MIN).map(t=>t.t);
   if(small.length) w.push('这些字太小，可能印不清：'+[...new Set(small)].join('、')+'。');
-  if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('烘焙系数和生豆质量要填 0 到 1 之间的数，方块才准确。');
+  if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('烘焙系数和生豆质量要填 0 到 1.0 之间的数，方块才准确。');
   if(fontErr) w.push(window.claude?'有生僻字不在内置字体里，网址版会用别的字体代替。':'有生僻字不在内置字体里，请联网后再打印。');
   $('warn').textContent=w.join(' ');
   document.documentElement.style.setProperty('--ar',d.w/d.h); size();
@@ -375,14 +386,19 @@ async function png(dpi){
   const W=Math.round(d.w/25.4*dpi),H=Math.round(d.h/25.4*dpi);
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(d,{flat:1,css:fontCss,size:`width="${W}" height="${H}" preserveAspectRatio="none"`}));
   await img.decode(); await new Promise(r=>setTimeout(r,150));   // 等内嵌字体生效
-  const c=document.createElement('canvas'); c.width=W;c.height=H; const g=c.getContext('2d'); g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H);
-  return c;
+  const c=document.createElement('canvas'); c.width=W;c.height=H; const g=c.getContext('2d'); const put=()=>{g.fillStyle='#fff';g.fillRect(0,0,W,H);g.drawImage(img,0,0,W,H)};
+  put(); await new Promise(r=>setTimeout(r,120)); put(); return c;   // iPhone 第一次画时字体可能还没生效，再画一次
 }
 try{Object.keys(localStorage).filter(k=>/^(f:https|css[456]$|font3$)/.test(k)).forEach(k=>localStorage.removeItem(k))}catch(e){}
 let saved={}; try{saved=JSON.parse(store.get('label4'))||{}}catch(e){}
 for(const [k,v] of Object.entries({...DEF,...saved})) if(k in DEF){ if(BOOL.includes(k)) f[k].checked=v; else f[k].value=v; }
+// 烘焙日期：没有特意选过日期时，打开开关就用当天，不沿用上次留下的旧日期
+let picked=f.dateOn.checked; const freshDate=()=>{if(!picked&&!f.dateOn.checked&&f.date.value!==today()){f.date.value=today(); return true}}; freshDate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&freshDate()) render()});
+f.addEventListener('change',e=>{const k=e.target.name; if(k==='w'||k==='h'||k==='n'){const v=String(read()[k]); if(e.target.value!==v){e.target.value=v; e.target.dispatchEvent(new Event('input',{bubbles:true}))}}});   // 超出范围的数字改成实际用的
 f.addEventListener('input',e=>{
-  if(e.target.name==='dateOn'&&f.dateOn.checked&&!f.date.value) f.date.value=TODAY;
+  if(e.target.name==='date') picked=!!f.date.value;
+  if(e.target.name==='dateOn'&&f.dateOn.checked&&(!picked||!f.date.value)) f.date.value=today();
   if(e.target.name==='preset'&&e.target.value) [f.w.value,f.h.value]=e.target.value.split('×');
   if(e.target.name==='w'||e.target.name==='h'){const v=f.w.value+'×'+f.h.value; f.preset.value=[...f.preset.options].some(o=>o.value===v)?v:'';}
   render();
@@ -470,11 +486,12 @@ const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').re
 const partial=(k,v,own)=>{const q=fold(v), all=[...(DICT[k]||[]).flat(),...own].map(fold); return !(DICT[k]||[]).flat().some(w=>fold(w)===q)&&all.some(w=>w!==q&&w.startsWith(q))};
 let past={}; try{past=JSON.parse(store.get('words2'))||{}; if(!store.get('words2')){const o=JSON.parse(store.get('words1'))||{};
   for(const k in o) past[k]=o[k].filter(v=>k==='price'?/\d.*\D$/.test(v):!partial(k,v,o[k]))}}catch(e){}
-function remember(k,v,sure){v=v.trim(); if(!SUGF.includes(k)||v.length<2) return;
+const pload=()=>{try{const o=JSON.parse(store.get('words2')); if(o) past=o}catch(e){}};   // 别的页面可能也存过，先读最新的
+function remember(k,v,sure){v=v.trim(); if(!SUGF.includes(k)||v.length<2) return; pload();
   if(!sure&&(k==='price'?!/\d.*\D$/.test(v):partial(k,v,past[k]||[]))) return;
   past[k]=[v,...(past[k]||[]).filter(x=>fold(x)!==fold(v))].slice(0,50); store.set('words2',JSON.stringify(past))}
 const rememberAll=()=>{SUGF.forEach(k=>remember(k,f[k].value,true)); record()};
-function forget(k,v){past[k]=(past[k]||[]).filter(x=>x!==v); store.set('words2',JSON.stringify(past))}
+function forget(k,v){pload(); past[k]=(past[k]||[]).filter(x=>x!==v); store.set('words2',JSON.stringify(past))}
 // 开头相同的排最前，其次是词里某个单词的开头；中文可以从中间匹配
 function rank(w,q){const a=fold(w); if(a===q) return -1; if(a.startsWith(q)) return 3; if(a.split(/[\s'-]+/).some(p=>p.startsWith(q))) return 2; return CJK.test(q)&&a.includes(q)?1:-1}
 function find(k,q,pre=''){
@@ -524,34 +541,45 @@ sug.addEventListener('click',e=>{const x=e.target.closest('[data-del]'), o=e.tar
   if(x){forget(cur.name,items[x.dataset.del].v); open(cur)} else if(o) pick(+o.dataset.n)});
 // ---- 历史记录：打印或下载时自动存一条，只存在这台设备里。张数、精度、加粗是打印设置，不跟着记录走
 const HK=Object.keys(DEF).filter(k=>!['n','dpi','bold'].includes(k)), HMAX=100;
-let hist=[]; try{const h=JSON.parse(store.get('hist1')); if(Array.isArray(h)) hist=h.filter(x=>x&&x.d).map(x=>({...x,d:{priceOn:true,...x.d}}))}catch(e){}
+let hist=[]; const hload=()=>{try{const h=JSON.parse(store.get('hist1')); if(Array.isArray(h)) hist=h.filter(x=>x&&x.d).map(x=>({...x,d:{priceOn:true,...x.d}}))}catch(e){}}; hload();
 const hsave=()=>store.set('hist1',JSON.stringify(hist));
 const pack=()=>{const d=read(); return Object.fromEntries(HK.map(k=>[k,d[k]]))};
 const same=(a,b)=>HK.every(k=>(k==='date'&&!a.dateOn&&!b.dateOn)||String(a[k])===String(b[k]));   // 日期没打开时不比较日期
-function record(){const d=pack(); hist=[{t:Date.now(),d},...hist.filter(x=>!same(x.d,d))].slice(0,HMAX); hsave()}
-function restore(d){for(const k of HK) if(k in d){if(BOOL.includes(k)) f[k].checked=d[k]; else f[k].value=d[k]} render()}
-const when=t=>{const a=new Date(t), n=new Date(), p=v=>String(v).padStart(2,'0'), hm=p(a.getHours())+':'+p(a.getMinutes());
-  if(a.toDateString()===n.toDateString()) return '今天 '+hm; n.setDate(n.getDate()-1); if(a.toDateString()===n.toDateString()) return '昨天 '+hm;
-  return (a.getFullYear()===new Date().getFullYear()?'':a.getFullYear()+'.')+(a.getMonth()+1)+'.'+a.getDate()+' '+hm};
+function record(){hload(); const d=pack(); hist=[{t:Date.now(),d},...hist.filter(x=>!same(x.d,d))].slice(0,HMAX); hsave()}
+function restore(d){for(const k of HK) if(k in d){if(BOOL.includes(k)) f[k].checked=d[k]; else f[k].value=d[k]} picked=f.dateOn.checked; freshDate(); render()}
+const p2=v=>String(v).padStart(2,'0'), hm=t=>{const a=new Date(t); return p2(a.getHours())+':'+p2(a.getMinutes())};
+const day=t=>{const a=new Date(t), n=new Date(), y=n.getFullYear(); if(a.toDateString()===n.toDateString()) return '今天'; n.setDate(n.getDate()-1); if(a.toDateString()===n.toDateString()) return '昨天';
+  return (a.getFullYear()===y?'':a.getFullYear()+'.')+(a.getMonth()+1)+'.'+a.getDate()};
 const HB=$('histbox'), HL=$('histlist');
 function drawHist(){
-  HL.innerHTML=hist.map((x,i)=>{const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
+  let last='';   // 日期变了就插一条分割栏
+  HL.innerHTML=hist.map((x,i)=>{const g=day(x.t), bar=g===last?'':`<li class="day">${g}</li>`; last=g;
+    const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
     const sub=[q(d.roast)&&q(d.bean)?'Q '+d.roast+' × '+d.bean:'',d.priceOn?d.price:'',d.dateOn?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
-    return `<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety,d.process].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${when(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
+    return bar+`<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety,d.process].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${hm(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
   $('histnone').hidden=hist.length>0;
 }
 let undo=null, tt=0;
 // 提示：固定在屏幕底部；历史窗口上下各留 72px，不会被它盖住
 function toast(msg,fn){undo=fn; $('toast').querySelector('span').textContent=msg; $('toast').querySelector('button').hidden=!fn; (HB.open?HB:document.body).appendChild($('toast')); $('toast').hidden=false; clearTimeout(tt); tt=setTimeout(()=>$('toast').hidden=true,7000)}
 $('toast').querySelector('button').onclick=()=>{$('toast').hidden=true; const u=undo; undo=null; if(u) u()};
-$('hist').onclick=()=>{$('toast').hidden=true; drawHist(); HB.showModal(); HL.scrollTop=0};
+$('hist').onclick=()=>{$('toast').hidden=true; hload(); drawHist(); HB.showModal(); HL.scrollTop=0};
 $('histclose').onclick=()=>HB.close();
 $('histadd').onclick=()=>{record(); drawHist(); HL.scrollTop=0; toast('已存入历史记录')};
 HB.addEventListener('click',e=>{if(e.target===HB) HB.close()});   // 点外面关闭
 HB.addEventListener('close',()=>{if(HB.contains($('toast'))) $('toast').hidden=true});
 HL.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return;
-  if(b.dataset.rm){const i=+b.dataset.rm, x=hist[i]; hist.splice(i,1); hsave(); drawHist(); toast('已删除',()=>{hist.splice(i,0,x); hsave(); drawHist()}); return}
+  if(b.dataset.rm){const i=+b.dataset.rm, x=hist[i]; hload(); hist=hist.filter(y=>!(y.t===x.t&&same(y.d,x.d))); hsave(); drawHist();
+    toast('已删除',()=>{hload(); hist.splice(i,0,x); hist.sort((a,b)=>b.t-a.t); hsave(); drawHist()}); return}
   const old=pack(), d=hist[+b.dataset.load].d; HB.close(); restore(d); if(!same(old,d)) toast('已调出这张标签',()=>restore(old))});
+// ---- 文字框右边的清空按钮：有字才出现（靠 :placeholder-shown 判断），点一下清空并继续输入
+TEXT.forEach(k=>{const i=f[k], w=document.createElement('span'), b=document.createElement('button');
+  if(!i.getAttribute('aria-label')) i.setAttribute('aria-label',i.closest('label').textContent.trim());
+  w.className='cx'; i.placeholder=' '; i.before(w); w.append(i,b);
+  b.type='button'; b.className='clr'; b.tabIndex=-1; b.setAttribute('aria-label','清空');
+  b.addEventListener('mousedown',e=>e.preventDefault());
+  b.addEventListener('click',e=>{e.preventDefault(); i.value=''; i.focus(); i.dispatchEvent(new Event('input',{bubbles:true}))});
+});
 // ---- 手机键盘：iPhone 弹出键盘时会把页面往上推，收起后不会推回来。这里记住输入前的位置，收起后滚回去
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&e.tagName==='INPUT'&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
