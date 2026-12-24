@@ -96,7 +96,7 @@ button{border-radius:8px;transition:background .12s}@media(hover:hover){button:n
 .cx{display:block;position:relative;margin-top:5px}.cx input{margin:0;padding-right:32px}
 .cx button.clr,.cx button.clr:hover{position:absolute;top:0;right:0;bottom:0;width:34px;min-height:0;padding:0;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='8' fill='%23bdbdb8'/%3E%3Cpath d='m5.4 5.4 5.2 5.2m0-5.2-5.2 5.2' stroke='%23fff' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat}
 .cx input:placeholder-shown+button.clr,.cx input:disabled+button.clr{display:none}
-.ph,.pair{display:grid;grid-template-columns:1fr 1fr}.ph{gap:10px}.pf:has([name=price]:disabled) label[for]{color:#999}
+.pair{display:grid;grid-template-columns:1fr 1fr}input::placeholder{color:#b3b3ae;opacity:1}
 .pair{position:relative;margin-top:5px;border:1px solid var(--ln);border-radius:7px;background:#fff;transition:border-color .12s}.pair>*{min-width:0}
 .pair::after{content:"";position:absolute;left:50%;top:9px;bottom:9px;width:1px;background:#dcdcd8}
 .pair .cx{margin:0}.pair .cx input{border:0;background:none;min-height:38px;border-radius:7px}.pair .cx input:focus,.pair .cx input:focus-visible{outline:0}.pair .cx+.cx input{padding-left:14px}
@@ -141,10 +141,10 @@ form.typing .act{position:static}
 <input type="hidden" name="style" value="A">
 <label>豆名<input name="origin"></label>
 <div class="r"><label>豆种<input name="variety"></label><label>处理法<input name="process"></label></div>
-<div class="r"><label>烘焙系数（0–1.0）<input name="roast" inputmode="decimal"></label><label>生豆质量（0–1.0）<input name="bean" inputmode="decimal"></label></div>
-<div class="pf"><div class="ph"><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格说明</label><label for="priceIn">价格</label></div><div class="pair"><input name="priceName" aria-label="价格说明"><input name="price" id="priceIn" aria-label="价格"></div></div>
+<div class="r"><label>生豆质量（0–1.0）<input name="bean" inputmode="decimal"></label><label>烘焙系数（0–1.0）<input name="roast" inputmode="decimal"></label></div>
+<div class="pf"><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格</label><div class="pair"><input name="priceName" aria-label="价格说明" placeholder="说明"><input name="price" aria-label="价格" placeholder="价格"></div></div>
 <div class="r"><div><label class="c sw sm"><input name="dateOn" type="checkbox" role="switch">烘焙日期</label><div class="db"><input name="date" type="date" aria-label="烘焙日期"><span id="dshow" aria-hidden="true"></span></div></div></div>
-<details><summary>标注文字</summary><div class="r"><label>烘焙<input name="tRoast"></label><label>生豆<input name="tBean"></label><label>Q<input name="tQ"></label><label>克价（只用于分栏）<input name="tPrice"></label><label>烘焙日期<input name="tDate"></label></div></details>
+<details><summary>标注文字</summary><div class="r"><label>生豆<input name="tBean"></label><label>烘焙<input name="tRoast"></label><label>Q<input name="tQ"></label><label>克价（只用于分栏）<input name="tPrice"></label><label>烘焙日期<input name="tDate"></label></div></details>
 <hr>
 <label>标签纸<select name="preset"><option>40×30</option><option>50×30</option><option>50×40</option><option>60×40</option><option>70×50</option><option>100×50</option><option>100×70</option><option value="">自定义</option></select></label>
 <div class="r"><label>宽 mm<input name="w" type="number" min="20" max="300" step="0.5"></label><label>高 mm<input name="h" type="number" min="15" max="300" step="0.5"></label></div>
@@ -304,10 +304,10 @@ function layout(d){
       put('tDate',d.tDate,CN,700,fit(d.tDate,CN,700,16,lw),M+.3,212+y); put('date',dt.join('.'),NR,500,18,M+.6,h-M+4.1);
     }
     put('tQ',d.tQ,SP,600,fit(d.tQ,SP,600,25,right-q),q,168.7+(both?.3:0)+y);
-    const wl=d.tRoast?inkW(d.tRoast,CN,700)*15.5:0, wl2=d.tBean?inkW(d.tBean,CN,700)*15.5:0, v1=d.roast?inkW(d.roast,NR,500)*19:0, v2=d.bean?inkW(d.bean,NR,500)*19:0;
+    const wl=d.tBean?inkW(d.tBean,CN,700)*15.5:0, wl2=d.tRoast?inkW(d.tRoast,CN,700)*15.5:0, v1=d.bean?inkW(d.bean,NR,500)*19:0, v2=d.roast?inkW(d.roast,NR,500)*19:0;
     const c2=Math.max(48,wl+12,v1+23), k=Math.min(1,(right-q)/(c2+Math.max(wl2,v2)));
-    put('tRoast',d.tRoast,CN,700,15.5*k,q,205.07+lo+y); put('tBean',d.tBean,CN,700,15.5*k,q+c2*k,205.07+lo+y);
-    put('roast',d.roast,NR,500,19*k,q,h-M+.1+lo); put('bean',d.bean,NR,500,19*k,q+c2*k,h-M+.1+lo);
+    put('tBean',d.tBean,CN,700,15.5*k,q,205.07+lo+y); put('tRoast',d.tRoast,CN,700,15.5*k,q+c2*k,205.07+lo+y);
+    put('bean',d.bean,NR,500,19*k,q,h-M+.1+lo); put('roast',d.roast,NR,500,19*k,q+c2*k,h-M+.1+lo);
     if(d.roast&&d.bean) put('',  '×',NR,500,19*k,q+(v1+c2)/2*k,h-M+.1+lo,'c');
   }
   return {s,w,h,T,R};
@@ -377,7 +377,7 @@ function paint(){
   $('dim').textContent=`${d.w} × ${d.h} mm｜${d.dpi}dpi`;
   const small=L.T.filter(t=>t.k&&t.size*L.s*(CJK.test(t.t)?.9:.66)<MIN).map(t=>t.t);
   if(small.length) w.push('这些字太小，可能印不清：'+[...new Set(small)].join('、')+'。');
-  if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('烘焙系数和生豆质量要填 0 到 1.0 之间的数，方块才准确。');
+  if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('生豆质量和烘焙系数要填 0 到 1.0 之间的数，方块才准确。');
   if(fontErr) w.push(window.claude?'有生僻字不在内置字体里，网址版会用别的字体代替。':'有生僻字不在内置字体里，请联网后再打印。');
   $('warn').textContent=w.join(' ');
   document.documentElement.style.setProperty('--ar',d.w/d.h); size();
@@ -570,7 +570,7 @@ function drawHist(){
   let last='';   // 日期变了就插一条分割栏
   HL.innerHTML=hist.map((x,i)=>{const g=day(x.t), bar=g===last?'':`<li class="day">${g}</li>`; last=g;
     const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
-    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.roast+' × '+d.bean:'',d.priceOn?d.price:'',d.dateOn&&d.date?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
+    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.bean+' × '+d.roast:'',d.priceOn?d.price:'',d.dateOn&&d.date?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
     return bar+`<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety,d.process].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${hm(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
   $('histnone').hidden=hist.length>0;
 }
@@ -590,7 +590,7 @@ HL.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) retur
 // ---- 文字框右边的清空按钮：有字才出现（靠 :placeholder-shown 判断），点一下清空并继续输入
 TEXT.forEach(k=>{const i=f[k], w=document.createElement('span'), b=document.createElement('button');
   if(!i.getAttribute('aria-label')) i.setAttribute('aria-label',i.closest('label').textContent.trim());
-  w.className='cx'; i.placeholder=' '; i.before(w); w.append(i,b);
+  w.className='cx'; i.placeholder=i.placeholder||' '; i.before(w); w.append(i,b);
   b.type='button'; b.className='clr'; b.tabIndex=-1; b.setAttribute('aria-label','清空');
   b.addEventListener('mousedown',e=>e.preventDefault());
   b.addEventListener('click',e=>{e.preventDefault(); i.value=''; i.focus(); i.dispatchEvent(new Event('input',{bubbles:true}))});
