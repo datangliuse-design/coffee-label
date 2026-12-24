@@ -115,6 +115,7 @@ main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16
 #sug [role=option]{flex:none;border:1px solid #bbb;border-radius:22px;padding:0 0 0 14px}#sug [role=option]>:last-child{padding-right:14px}#sug span{white-space:nowrap}#sug [role=option]>b:last-child{padding:0;width:40px}
 form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
+form.typing .act{position:static}
 .act button{padding:9px 4px}.act [hidden]+button{grid-column:1/-1}
 }
 #save{border:0;padding:20px;max-width:min(92vw,560px);border-radius:8px;text-align:center}#save::backdrop{background:#000a}
@@ -554,11 +555,14 @@ HL.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) retur
 // ---- 手机键盘：iPhone 弹出键盘时会把页面往上推，收起后不会推回来。这里记住输入前的位置，收起后滚回去
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&e.tagName==='INPUT'&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
-  let from=null, last=null, goal=null, ty=0, timers=[];
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0;
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; clearTimeout(bar); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
+    if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
   f.addEventListener('focusout',()=>setTimeout(()=>{
-    if(from===null||typing(document.activeElement)) return;
+    if(typing(document.activeElement)) return;
+    clearTimeout(bar); bar=setTimeout(()=>f.classList.remove('typing'),300);   // 等键盘收下去再放回来
+    if(from===null) return;
     // 中途换到别的输入框时，保证最后填的那个看得见
     const top=last.getBoundingClientRect().top+scrollY, lo=document.querySelector('main').offsetHeight+30, hi=innerHeight-document.querySelector('.act').offsetHeight-last.offsetHeight-10;
     goal=innerWidth<700?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null;
