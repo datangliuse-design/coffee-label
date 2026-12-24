@@ -125,7 +125,7 @@ main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16
 #sug [role=option]{position:relative;flex:none;border:1px solid #bbb;border-radius:17px;padding:0 0 0 12px;min-height:34px;font-size:15px;gap:0}#sug [role=option]::before{content:"";position:absolute;inset:-8px -4px}#sug [role=option]>:last-child{padding-right:12px}#sug span{white-space:nowrap}#sug [role=option]>b{position:relative}#sug [role=option]>b:last-child{padding:0;width:32px}
 form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
-form.typing .act{position:static}
+form.typing .act{position:static}body.tight main{position:relative}
 .act.rise{animation:rise .32s cubic-bezier(.2,.8,.25,1)}@keyframes rise{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){.act.rise{animation:none}}
 .act button{padding:9px 4px}.act [hidden]+button{grid-column:1/-1}
@@ -423,7 +423,8 @@ const drop=e=>{if(!drag) return; const m=e.clientX-drag.x, n=drag.n; drag=null; 
   const to=clamp(Math.abs(m)>step()*.12?n-Math.sign(m):n,0,1); go(to); setTimeout(()=>VIEW.classList.remove('drag'),450)};
 addEventListener('pointerup',drop); addEventListener('pointercancel',drop);
 VIEW.addEventListener('dragstart',e=>e.preventDefault());
-$('view').addEventListener('click',e=>{if(dragged){dragged=false;return} const o=SLIDE.indexOf(e.target.closest('.slide')); if(o>=0&&o!==now()){go(o);return} const k=e.target.dataset&&e.target.dataset.k; if(!k) return; const i=f[k], q=i.closest('details'); if(q) q.open=true; i.focus(); if(i.type!=='date') i.select()});
+let jump=i=>i.focus();   // 点标签上的字时怎么跳到输入框；手机上在后面换成会避开键盘的做法
+$('view').addEventListener('click',e=>{if(dragged){dragged=false;return} const o=SLIDE.indexOf(e.target.closest('.slide')); if(o>=0&&o!==now()){go(o);return} const k=e.target.dataset&&e.target.dataset.k; if(!k) return; const i=f[k], q=i.closest('details'); if(q) q.open=true; jump(i); if(i.type!=='date') i.select()});
 addEventListener('beforeprint',sheets);
 $('print').onclick=async()=>{
   rememberAll();
@@ -599,12 +600,19 @@ TEXT.forEach(k=>{const i=f[k], w=document.createElement('span'), b=document.crea
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&e.tagName==='INPUT'&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
   let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0;
-  // 换到被标签挡住的输入框时（键盘上的 ∧ ∨），把它挪到标签下面；本来就看得见就不动
-  const uncover=()=>{const i=document.activeElement; if(!typing(i)||innerWidth>=700) return; const d=i.getBoundingClientRect().top-document.querySelector('main').getBoundingClientRect().bottom-26; if(d<-20) scrollBy({top:d,behavior:'instant'})};
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
+  const main=document.querySelector('main'), box=()=>document.activeElement;
+  // 把输入框挪到屏幕上 y 的位置；页面不够长就在底部临时垫高
+  const moveTo=(i,y)=>{const to=scrollY+i.getBoundingClientRect().top-y, max=document.documentElement.scrollHeight-innerHeight; if(to>max) f.style.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  // 键盘弹出后检查：被键盘或标签挡住才挪到标签下面，看得见就不动。屏幕太矮放不下时，先让标签滚走
+  const reveal=()=>{const i=box(); if(!typing(i)||innerWidth>=700) return;
+    const r=i.getBoundingClientRect(), t=vv?vv.offsetTop:0, b=t+(vv?vv.height:innerHeight), m=main.getBoundingClientRect().bottom, tight=document.body.classList.contains('tight');
+    if(r.bottom<=b-6&&r.top>=Math.max(tight?t:m,t)-2) return;
+    if(b-m>=26+r.height+6) moveTo(i,m+26); else{document.body.classList.add('tight'); moveTo(i,t+34)}};
+  jump=i=>{if(!typing(i)||innerWidth>=700){i.focus(); return} if(from===null) from=goal!==null?goal:scrollY; moveTo(i,main.getBoundingClientRect().bottom+26); i.focus({preventScroll:true})};
   // 按钮条从屏幕下方升上来；如果页面已经在最底部、它本来就看得见，就不做动画
-  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); chk=setTimeout(uncover,450); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
+  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); document.body.classList.remove('tight'); f.style.paddingBottom=''; if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); chk=setTimeout(()=>{reveal(); chk=setTimeout(reveal,400)},450); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
     if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
@@ -617,7 +625,7 @@ if(matchMedia('(pointer:coarse)').matches){
   },0));
   // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&typing(e.target)){e.preventDefault(); e.target.blur()}});
-  if(vv) vv.addEventListener('resize',put);
+  if(vv) vv.addEventListener('resize',()=>{put(); setTimeout(reveal,60)});
   // 自己动手上下滑过页面，就停在滑到的地方
   addEventListener('touchstart',e=>{ty=e.touches[0].clientY; stop()},{passive:true});
   addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-ty)>12&&!(e.target.closest&&e.target.closest('#sug,#view'))) from=null},{passive:true});
