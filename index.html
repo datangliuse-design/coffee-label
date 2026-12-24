@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>No Soul Coffee 标签</title>
-<meta name="claude:search" content="咖啡豆标签制作工具。填写豆名、豆种、处理法、价格、烘焙系数、生豆质量和烘焙日期，选择方块或分栏版式和标签纸尺寸，自动排版后存为 PDF 或 PNG 打印。黑白标签，左侧表单，右侧实时预览。Coffee bean label maker.">
+<meta name="claude:search" content="咖啡豆标签制作工具。填写豆名、豆种、处理法、价格、烘焙系数、生豆质量和烘焙日期，选择方块或分栏版式和标签纸尺寸，自动排版后下载 PDF 或 PNG 打印。黑白标签，左侧表单，右侧实时预览。Coffee bean label maker.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="咖啡标签">
 <style>
@@ -144,9 +144,9 @@ form.typing .act{position:static}
 <hr>
 <label>标签纸<select name="preset"><option>40×30</option><option>50×30</option><option>50×40</option><option>60×40</option><option>70×50</option><option>100×50</option><option>100×70</option><option value="">自定义</option></select></label>
 <div class="r"><label>宽 mm<input name="w" type="number" min="20" max="300" step="0.5"></label><label>高 mm<input name="h" type="number" min="15" max="300" step="0.5"></label></div>
-<div class="r"><label>打印张数<input name="n" type="number" min="1" max="200"></label><label>图片精度<select name="dpi"><option value="203">203 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option></select></label></div>
+<div class="r"><label>图片精度<select name="dpi"><option value="203">203 dpi</option><option value="300">300 dpi</option><option value="600">600 dpi</option></select></label></div>
 <label class="c"><input name="bold" type="checkbox">加粗细线（热敏打印机）</label>
-<div class="act"><button class="p" type="button" id="print">打印 / 存为 PDF</button>
+<div class="act"><button class="p" type="button" id="print">打印 / 下载 PDF</button>
 <button type="button" id="png">下载 PNG</button></div>
 <div id="sug" role="listbox" aria-label="联想词" hidden></div>
 </form>
@@ -170,7 +170,7 @@ const THIN=.36;      // logo 收细的量：用白边把笔画两侧各收掉一
 const MIN=1.05;       // 大写字母或汉字低于这个高度（mm）就提醒
 const today=()=>{const t=new Date();return [t.getFullYear(),t.getMonth()+1,t.getDate()].map(v=>String(v).padStart(2,'0')).join('-')};
 const BOOL=['bold','dateOn','priceOn'];
-const DEF={style:'A',origin:'Chechele',variety:'Heirloom',process:'Natural',priceName:'Greenbean',price:'0.2 RMB/g',roast:'0.9',bean:'0.8',tRoast:'烘焙',tBean:'生豆',tQ:'Q',tPrice:'克价',tDate:'烘焙日期',date:today(),dateOn:false,priceOn:true,preset:'40×30',w:40,h:30,n:1,dpi:'300',bold:false};
+const DEF={style:'A',origin:'Chechele',variety:'Heirloom',process:'Natural',priceName:'Greenbean',price:'0.2 RMB/g',roast:'0.9',bean:'0.8',tRoast:'烘焙',tBean:'生豆',tQ:'Q',tPrice:'克价',tDate:'烘焙日期',date:today(),dateOn:false,priceOn:true,preset:'40×30',w:40,h:30,dpi:'300',bold:false};
 const TEXT=['origin','variety','process','priceName','price','roast','bean','tRoast','tBean','tQ','tPrice','tDate'];
 const f=document.getElementById('f'), $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -318,7 +318,7 @@ function draw(d,o={}){
 }
 function read(){
   const d={}; for(const k in DEF) d[k]=BOOL.includes(k)?f[k].checked:f[k].value; TEXT.forEach(k=>d[k]=d[k].trim());
-  d.w=clamp(+d.w||40,20,300); d.h=clamp(+d.h||30,15,300); d.n=clamp(Math.round(+d.n)||1,1,200); return d;
+  d.w=clamp(+d.w||40,20,300); d.h=clamp(+d.h||30,15,300); d.n=1; return d;   // 每次印 1 张，份数在打印窗口里选
 }
 
 // 字体已内置（Spectral、Newsreader、思源宋体，均为 SIL OFL 1.1 授权），用到哪段才解码哪段。
@@ -370,7 +370,7 @@ function paint(){
   const d=read(), L=layout(d), w=[];
   STY.forEach((x,i)=>{const h=draw({...d,style:x},{edit:1}), s=SLIDE[i]; if(s._h!==h){s._h=h; s.innerHTML=h}}); align();
   const a=ratio(d.roast),b=ratio(d.bean);
-  $('dim').textContent=`${d.w} × ${d.h} mm`;
+  $('dim').textContent=`${d.w} × ${d.h} mm｜${d.dpi}dpi`;
   const small=L.T.filter(t=>t.k&&t.size*L.s*(CJK.test(t.t)?.9:.66)<MIN).map(t=>t.t);
   if(small.length) w.push('这些字太小，可能印不清：'+[...new Set(small)].join('、')+'。');
   if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('烘焙系数和生豆质量要填 0 到 1.0 之间的数，方块才准确。');
@@ -395,7 +395,7 @@ for(const [k,v] of Object.entries({...DEF,...saved})) if(k in DEF){ if(BOOL.incl
 // 烘焙日期：没有特意选过日期时，打开开关就用当天，不沿用上次留下的旧日期
 let picked=f.dateOn.checked; const freshDate=()=>{if(!picked&&!f.dateOn.checked&&f.date.value!==today()){f.date.value=today(); return true}}; freshDate();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&freshDate()) render()});
-f.addEventListener('change',e=>{const k=e.target.name; if(k==='w'||k==='h'||k==='n'){const v=String(read()[k]); if(e.target.value!==v){e.target.value=v; e.target.dispatchEvent(new Event('input',{bubbles:true}))}}});   // 超出范围的数字改成实际用的
+f.addEventListener('change',e=>{const k=e.target.name; if(k==='w'||k==='h'){const v=String(read()[k]); if(e.target.value!==v){e.target.value=v; e.target.dispatchEvent(new Event('input',{bubbles:true}))}}});   // 超出范围的数字改成实际用的
 f.addEventListener('input',e=>{
   if(e.target.name==='date') picked=!!f.date.value;
   if(e.target.name==='dateOn'&&f.dateOn.checked&&(!picked||!f.date.value)) f.date.value=today();
@@ -432,7 +432,7 @@ $('print').onclick=async()=>{
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const HOST=!!(window.claude&&window.claude.use); let DL=null;
 if(HOST){
-  $('print').textContent='存为 PDF'; $('print').disabled=true;
+  $('print').textContent='下载 PDF'; $('print').disabled=true;
   window.claude.use('downloads').then(x=>{DL=x; $('print').disabled=false; $('print').hidden=!x; if(!x) $('png').classList.add('p')},()=>{$('print').hidden=true});
 }
 const fileName=ext=>{const d=read(); return `${d.origin.replace(/[\\/:*?"<>|]/g,'-')||'label'}-${d.style==='A'?'方块':'分栏'}-${d.w}x${d.h}mm.${ext}`};
@@ -453,17 +453,24 @@ async function pdf(){
   const x=n, N=5+d.n; add(`xref\n0 ${N}\n0000000000 65535 f \n`+Array.from({length:N-1},(_,i)=>String(off[i+1]).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
 }
+// 把 dpi 写进 PNG 文件（pHYs 标记），别的软件打开时就是标签的实际尺寸
+async function pngBlob(c){
+  const d=read(), b=new Uint8Array(await (await new Promise(r=>c.toBlob(r))).arrayBuffer()), k=new Uint8Array(21), v=new DataView(k.buffer);
+  v.setUint32(0,9); k.set([112,72,89,115],4); v.setUint32(8,Math.round(c.width/d.w*1000)); v.setUint32(12,Math.round(c.height/d.h*1000)); k[16]=1;
+  let r=-1; for(let i=4;i<17;i++){r^=k[i]; for(let j=0;j<8;j++) r=r>>>1^(r&1?0xEDB88320:0)} v.setUint32(17,~r>>>0);
+  return new Blob([b.slice(0,33),k,b.slice(33)],{type:'image/png'});   // 前 33 字节是文件头和 IHDR
+}
 $('png').onclick=async()=>{
   rememberAll();
-  const c=await png(), name=fileName('png');
-  if(HOST&&DL){try{await DL.save({filename:name,data:await new Promise(r=>c.toBlob(r))});return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){saveError(e);return}}}
+  const c=await png(), name=fileName('png'), blob=await pngBlob(c);
+  if(HOST&&DL){try{await DL.save({filename:name,data:blob});return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){saveError(e);return}}}
   if(HOST||matchMedia('(pointer:coarse)').matches){   // 手机和 iPad：优先用系统的分享面板，用不了就长按保存
-    try{const b=await new Promise(r=>c.toBlob(r)), file=new File([b],name,{type:'image/png'});
+    try{const file=new File([blob],name,{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
     }catch(e){if(e.name==='AbortError') return}
-    $('save').querySelector('img').src=c.toDataURL('image/png'); $('save').showModal(); return;
+    $('save').querySelector('img').src=await new Promise(r=>{const x=new FileReader(); x.onload=()=>r(x.result); x.readAsDataURL(blob)}); $('save').showModal(); return;
   }
-  const a=document.createElement('a');a.download=name;a.href=c.toDataURL('image/png');a.click();
+  const a=document.createElement('a'), u=URL.createObjectURL(blob); a.download=name; a.href=u; a.click(); setTimeout(()=>URL.revokeObjectURL(u),60000);
 };
 $('save').querySelector('button').onclick=()=>$('save').close();
 if(window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty('--mh',document.querySelector('main').offsetHeight+'px')).observe(document.querySelector('main'));
@@ -539,8 +546,8 @@ SUGF.forEach(k=>{const i=f[k]; for(const [a,v] of Object.entries({role:'combobox
 sug.addEventListener('mousedown',e=>e.preventDefault());   // 点联想词时输入框不失去焦点
 sug.addEventListener('click',e=>{const x=e.target.closest('[data-del]'), o=e.target.closest('[data-n]');
   if(x){forget(cur.name,items[x.dataset.del].v); open(cur)} else if(o) pick(+o.dataset.n)});
-// ---- 历史记录：打印或下载时自动存一条，只存在这台设备里。张数、精度、加粗是打印设置，不跟着记录走
-const HK=Object.keys(DEF).filter(k=>!['n','dpi','bold'].includes(k)), HMAX=100;
+// ---- 历史记录：打印或下载时自动存一条，只存在这台设备里。精度、加粗是打印设置，不跟着记录走
+const HK=Object.keys(DEF).filter(k=>!['dpi','bold'].includes(k)), HMAX=100;
 let hist=[]; const hload=()=>{try{const h=JSON.parse(store.get('hist1')); if(Array.isArray(h)) hist=h.filter(x=>x&&x.d).map(x=>({...x,d:{priceOn:true,...x.d}}))}catch(e){}}; hload();
 const hsave=()=>store.set('hist1',JSON.stringify(hist));
 const pack=()=>{const d=read(); return Object.fromEntries(HK.map(k=>[k,d[k]]))};
