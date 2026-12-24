@@ -145,7 +145,7 @@ form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + en
 <div id="dots" role="group" aria-label="版式"><button type="button">方块</button><button type="button">分栏</button></div><div id="info"><div class="hint">左右滑动图片切换版式；点标签上的字，可以直接跳到对应的输入框</div><div id="warn" role="status"></div></div></main>
 <dialog id="save"><img alt="标签图片"><p>长按图片（电脑上点右键），选「存储图像」或「保存图片」</p><button type="button">关闭</button></dialog>
 <dialog id="histbox" aria-labelledby="histh"><div class="hh"><h2 id="histh" tabindex="-1" autofocus>历史记录</h2><button type="button" id="histclose">关闭</button></div>
-<ul id="histlist"></ul><p id="histnone"><b>暂无历史记录。</b><span>打印或下载标签时，会自动保存。</span></p>
+<ul id="histlist"></ul><p id="histnone"><b>暂无历史记录</b><span>打印或下载标签时，会自动保存。</span></p>
 <div class="hf"><button type="button" id="histadd">把现在这张存入历史记录</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button type="button">撤销</button></div>
 <div id="sheets"></div>
@@ -528,8 +528,8 @@ const when=t=>{const a=new Date(t), n=new Date(), p=v=>String(v).padStart(2,'0')
 const HB=$('histbox'), HL=$('histlist');
 function drawHist(){
   HL.innerHTML=hist.map((x,i)=>{const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
-    const sub=[d.process,d.priceOn?d.price:'',q(d.roast)&&q(d.bean)?d.roast+' × '+d.bean:'',d.dateOn?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join(' · ');
-    return `<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${when(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
+    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.roast+' × '+d.bean:'',d.priceOn?d.price:'',d.dateOn?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
+    return `<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety,d.process].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${when(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
   $('histnone').hidden=hist.length>0;
 }
 let undo=null, tt=0;
