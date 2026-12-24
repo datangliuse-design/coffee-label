@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}:root{color-scheme:light}[hidden]{display:none!important}
 body{margin:0;font:15px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#111;background:#e9e9e7;display:grid;grid-template-columns:340px 1fr;min-height:100vh}
-form{background:#fff;padding:24px;display:flex;flex-direction:column;gap:12px}
+form{position:relative;background:#fff;padding:24px;display:flex;flex-direction:column;gap:12px}
 h1{font-size:17px;margin:0}
 label,legend{display:block;font-size:13px;color:#555}
 fieldset{border:0;padding:0;margin:0}
@@ -40,6 +40,12 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #sheets{display:none}
 @media(min-width:1181px){.act button{width:100%}}
 .act{display:grid;gap:12px}
+#sug{position:absolute;z-index:3;background:#fff;border:1px solid #111;border-radius:4px;max-height:290px;overflow:auto;box-shadow:0 6px 18px #0002}
+#sug [role=option]{display:flex;align-items:center;gap:8px;padding:0 0 0 10px;min-height:36px;cursor:pointer;font-size:15px}
+#sug span{flex:1;padding-right:10px;min-width:0;overflow-wrap:anywhere}
+#sug b{font-weight:400;color:#777;align-self:stretch;display:flex;align-items:center;justify-content:center;width:36px}#sug b:hover{color:#111}
+#sug [aria-selected=true]{background:#e9e9e7}@media(hover:hover){#sug [role=option]:hover{background:#f1f1ef}}
+@media(pointer:coarse){#sug [role=option]{min-height:44px;font-size:16px}#sug b{width:44px}}
 /* iPad 横竖屏、横放的手机：左右两栏，控件加大到手指好点；标签靠上，不被键盘挡住 */
 @media(max-width:1180px){
 body{grid-template-columns:minmax(290px,38%) 1fr}
@@ -58,6 +64,8 @@ body{grid-template-columns:minmax(0,1fr);align-content:start}
 main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:#e9e9e7;border-bottom:1px solid #ccc;width:100%}
 #view{height:min(32vh,calc((100vw - 32px)/var(--ar,1.333)))}
 #info{min-height:0}.hint{display:none}
+#sug{display:flex;gap:8px;overflow:auto hidden;padding:8px 16px;border:0;border-radius:0;border-bottom:1px solid #ddd;box-shadow:0 6px 10px #0001;scrollbar-width:none}
+#sug [role=option]{flex:none;border:1px solid #bbb;border-radius:22px;padding:0 0 0 14px}#sug [role=option]>:last-child{padding-right:14px}#sug span{white-space:nowrap}#sug [role=option]>b:last-child{padding:0;width:40px}
 form{padding:16px 16px 0;gap:14px}h1{display:none}
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
 .act button{padding:9px 4px}.act [hidden]+button{grid-column:1/-1}
@@ -82,6 +90,7 @@ form{padding:16px 16px 0;gap:14px}h1{display:none}
 <label class="c"><input name="bold" type="checkbox">加粗细线（热敏打印机）</label>
 <div class="act"><button class="p" type="button" id="print">打印 / 存为 PDF</button>
 <button type="button" id="png">下载 PNG</button></div>
+<div id="sug" role="listbox" aria-label="联想词" hidden></div>
 </form>
 <main><div id="view"></div><div id="info"><div id="dim"></div><div class="hint">点标签上的字，可以直接跳到对应的输入框</div><div id="warn" role="status"></div></div></main>
 <dialog id="save"><img alt="标签图片"><p>长按图片（电脑上点右键），选「存储图像」或「保存图片」</p><button type="button">关闭</button></dialog>
@@ -304,6 +313,7 @@ f.addEventListener('input',e=>{
 $('view').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k; if(!k) return; const i=f[k], q=i.closest('details'); if(q) q.open=true; i.focus(); if(i.type!=='date') i.select()});
 addEventListener('beforeprint',sheets);
 $('print').onclick=async()=>{
+  rememberAll();
   // iPhone / iPad：把实际尺寸的 PDF 交给系统分享面板，里面可以选「打印」或存到「文件」
   if(!HOST&&IOS&&navigator.canShare){
     try{const file=new File([await pdf()],fileName('pdf'),{type:'application/pdf'});
@@ -339,6 +349,7 @@ async function pdf(){
   return new Blob(parts,{type:'application/pdf'});
 }
 $('png').onclick=async()=>{
+  rememberAll();
   const c=await png(), name=fileName('png');
   if(HOST&&DL){try{await DL.save({filename:name,data:await new Promise(r=>c.toBlob(r))});return}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited')){saveError(e);return}}}
   if(HOST||matchMedia('(pointer:coarse)').matches){   // 手机和 iPad：优先用系统的分享面板，用不了就长按保存
@@ -351,6 +362,77 @@ $('png').onclick=async()=>{
 };
 $('save').querySelector('button').onclick=()=>$('save').close();
 if(window.ResizeObserver) new ResizeObserver(()=>document.documentElement.style.setProperty('--mh',document.querySelector('main').offsetHeight+'px')).observe(document.querySelector('main'));
+// ---- 输入联想：先给填过的词，再给内置词库。一条里用 | 隔开英文和中文
+const WORDS={
+origin:`Ethiopia|埃塞俄比亚;Yirgacheffe|耶加雪菲;Sidamo|西达摩;Sidama|西达马;Guji|古吉;Chechele;Chelchele;Kochere|科契尔;Gedeb|歌迪贝;Worka|沃卡;Hambela|罕贝拉;Uraga|乌拉嘎;Shakiso|夏奇索;Bensa|班莎;Limu|利姆;Harrar|哈拉尔;Jimma|吉马;Konga|孔加;Aricha|阿里恰;Idido|伊迪多;Banko Gotiti|班可果汀汀;Kenya|肯尼亚;Nyeri|涅里;Kirinyaga|基里尼亚加;Kiambu|基安布;Embu|恩布;Rwanda|卢旺达;Burundi|布隆迪;Tanzania|坦桑尼亚;Uganda|乌干达;Malawi|马拉维;Yemen|也门;Colombia|哥伦比亚;Huila|慧兰;Nariño|娜玲珑;Cauca|考卡;Tolima|托利马;Antioquia|安蒂奥基亚;Quindío|金迪奥;Brazil|巴西;Cerrado|喜拉多;Mogiana|摩吉安纳;Sul de Minas|南米纳斯;Peru|秘鲁;Bolivia|玻利维亚;Ecuador|厄瓜多尔;Panama|巴拿马;Boquete|波奎特;Volcán|沃肯;Hacienda La Esmeralda|翡翠庄园;Costa Rica|哥斯达黎加;Tarrazú|塔拉珠;West Valley|西部谷地;Guatemala|危地马拉;Antigua|安提瓜;Huehuetenango|薇薇特南果;El Salvador|萨尔瓦多;Santa Ana|圣安娜;Honduras|洪都拉斯;Nicaragua|尼加拉瓜;Mexico|墨西哥;Chiapas|恰帕斯;Jamaica|牙买加;Blue Mountain|蓝山;Hawaii Kona|夏威夷科纳;Indonesia|印度尼西亚;Sumatra|苏门答腊;Mandheling|曼特宁;Lintong|林东;Java|爪哇;Sulawesi Toraja|苏拉威西托拉雅;Bali|巴厘岛;Papua New Guinea|巴布亚新几内亚;India|印度;Vietnam|越南;Thailand|泰国;Laos|老挝;Myanmar|缅甸;China|中国;Yunnan|云南;Baoshan|保山;Pu'er|普洱;Menglian|孟连;Lincang|临沧;Dehong|德宏`,
+variety:`Heirloom|原生种;Landrace|地方种;Gesha|瑰夏;Geisha|瑰夏;74110;74112;74158;74165;Kurume|库鲁美;Wolisho|沃利秀;Dega|德加;Typica|铁皮卡;Bourbon|波旁;Red Bourbon|红波旁;Yellow Bourbon|黄波旁;Pink Bourbon|粉红波旁;Orange Bourbon|橙波旁;Sidra|希爵;Caturra|卡杜拉;Catuai|卡杜艾;Red Catuai|红卡杜艾;Yellow Catuai|黄卡杜艾;Mundo Novo|新世界;Pacas|帕卡斯;Pacamara|帕卡马拉;Maragogype|象豆;Villa Sarchi|薇拉莎奇;SL28;SL34;Ruiru 11|鲁伊鲁11;Batian|巴蒂安;K7;Catimor|卡蒂姆;Castillo|卡斯蒂略;Colombia|哥伦比亚种;Tabi|塔比;Papayo|帕帕约;Chiroso|奇罗索;Wush Wush|乌什乌什;Java|爪哇;Laurina|尖身波旁;Mokka|摩卡种;Eugenioides|尤金尼奥伊德斯;Liberica|利比里卡;Robusta|罗布斯塔;SL9;Jember|任抹;Ateng|阿腾;Mixed|混合品种`,
+process:`Natural|日晒;Washed|水洗;Honey|蜜处理;White Honey|白蜜;Yellow Honey|黄蜜;Red Honey|红蜜;Black Honey|黑蜜;Anaerobic|厌氧;Anaerobic Natural|厌氧日晒;Anaerobic Washed|厌氧水洗;Anaerobic Honey|厌氧蜜处理;Double Anaerobic|双重厌氧;Double Washed|双重水洗;Fully Washed|全水洗;Semi Washed|半水洗;Wet Hulled|湿刨;Pulped Natural|去皮日晒;Carbonic Maceration|二氧化碳浸渍;Lactic|乳酸发酵;Yeast Fermentation|酵母发酵;Thermal Shock|热冲击;Co-fermented|共同发酵;Slow Dry|慢速干燥;Raised Bed|高架床日晒;Barrel Aged|酒桶发酵;Rum Barrel|朗姆酒桶;Whisky Barrel|威士忌酒桶;Decaf|低因;Swiss Water Decaf|瑞士水洗低因;Sugarcane Decaf|甘蔗低因`,
+priceName:`Greenbean|生豆;Green bean|生豆;Roasted|熟豆;Price|价格;Cost|成本`};
+// 同样匹配时，常用的排前面；没列在这里的按词库顺序
+const COMMON={
+origin:'Ethiopia;Yirgacheffe;Guji;Sidamo;Kenya;Colombia;Brazil;Panama;Costa Rica;Guatemala;Yunnan;Rwanda;Burundi;Honduras;El Salvador;Indonesia;Huila;Mandheling;China;Peru;Mexico;Tanzania;Nicaragua;Boquete;Nariño;Blue Mountain;Yemen;Bolivia;Jamaica;Hambela;Sumatra;Vietnam;Uganda',
+variety:'Heirloom;Gesha;Geisha;Bourbon;Pink Bourbon;Caturra;Catuai;Typica;SL28;SL34;74110;74112;Pacamara;Castillo;Catimor;Sidra;Maragogype;Mundo Novo;Robusta',
+process:'Washed;Natural;Honey;Anaerobic;Anaerobic Natural;Anaerobic Washed;Red Honey;Yellow Honey;Black Honey;White Honey;Carbonic Maceration;Decaf;Wet Hulled'};
+const DICT=Object.fromEntries(Object.entries(WORDS).map(([k,s])=>{const c=(COMMON[k]||'').split(';'), at=x=>{const i=c.indexOf(x[0]);return i<0?999:i};
+  return [k,s.split(';').map(x=>x.split('|')).sort((a,b)=>at(a)-at(b))]}));
+const SUGF=['origin','variety','process','priceName','price'], UNITS=['RMB/g','元/g','元/克','RMB/100g','/g','/克','/100g'];
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’`]/g,"'").trim();
+// 没打完的词（是某个已知词的开头）不记；打印或下载过的一定记
+const partial=(k,v,own)=>{const q=fold(v), all=[...(DICT[k]||[]).flat(),...own].map(fold); return !(DICT[k]||[]).flat().some(w=>fold(w)===q)&&all.some(w=>w!==q&&w.startsWith(q))};
+let past={}; try{past=JSON.parse(store.get('words2'))||{}; if(!store.get('words2')){const o=JSON.parse(store.get('words1'))||{};
+  for(const k in o) past[k]=o[k].filter(v=>k==='price'?/\d.*\D$/.test(v):!partial(k,v,o[k]))}}catch(e){}
+function remember(k,v,sure){v=v.trim(); if(!SUGF.includes(k)||v.length<2) return;
+  if(!sure&&(k==='price'?!/\d.*\D$/.test(v):partial(k,v,past[k]||[]))) return;
+  past[k]=[v,...(past[k]||[]).filter(x=>fold(x)!==fold(v))].slice(0,50); store.set('words2',JSON.stringify(past))}
+const rememberAll=()=>SUGF.forEach(k=>remember(k,f[k].value,true));
+function forget(k,v){past[k]=(past[k]||[]).filter(x=>x!==v); store.set('words2',JSON.stringify(past))}
+// 开头相同的排最前，其次是词里某个单词的开头；中文可以从中间匹配
+function rank(w,q){const a=fold(w); if(a===q) return -1; if(a.startsWith(q)) return 3; if(a.split(/[\s'-]+/).some(p=>p.startsWith(q))) return 2; return CJK.test(q)&&a.includes(q)?1:-1}
+function find(k,q,pre=''){
+  const out=[], seen=new Set([fold(pre+q)]), add=(v,own)=>{const x=fold(v); if(!seen.has(x)){seen.add(x); out.push({v,own})}};
+  if(!q) return (past[k]||[]).slice(0,6).map(v=>({v,own:true}));
+  // 先看匹配得好不好，一样好时才是填过的在前、常用的其次；输入哪种语言就只出哪种语言
+  // 已经打完一个完整的词（如 Natural），就只提示以它开头的更长的词，不再出 Anaerobic Natural 这类
+  const done=(DICT[k]||[]).flat().some(w=>fold(w)===q);
+  (done?[3]:[3,2,1]).forEach(r=>{
+    if(!pre) (past[k]||[]).forEach(w=>rank(w,q)===r&&add(w,true));
+    (DICT[k]||[]).forEach(e=>e.forEach(w=>rank(w,q)===r&&add(pre+w)))});
+  return out;
+}
+function suggest(k,v){
+  const q=fold(v);
+  if(k==='price'){const m=v.trim().match(/^[¥$]?\d[\d.,]*$/);
+    if(m){const u=[...(past.price||[]).map(p=>(p.match(/^[¥$]?\d[\d.,]*\s*(\D.*)$/)||[])[1]).filter(Boolean),...UNITS].filter(x=>/^\d/.test(m[0])||x[0]==='/'); return [...new Set(u)].slice(0,4).map(x=>({v:m[0]+(x[0]==='/'?'':' ')+x}))}
+    return find(k,q).slice(0,6)}
+  let r=find(k,q); const i=v.trimEnd().lastIndexOf(' ');
+  if(!r.length&&i>0) r=find(k,fold(v.slice(i+1)),v.slice(0,i+1));   // 前面已有别的词，只联想最后一个
+  return r.slice(0,8);
+}
+const sug=$('sug'); let cur=null, items=[], at=-1;
+const shut=()=>{if(cur){cur.setAttribute('aria-expanded','false');cur.removeAttribute('aria-activedescendant')} sug.hidden=true; items=[]; at=-1};
+function open(i){
+  cur=i; items=suggest(i.name,i.value); at=-1; if(!items.length) return shut();
+  sug.innerHTML=items.map((x,n)=>`<div role="option" id="sg${n}" data-n="${n}" aria-selected="false"><span>${esc(x.v)}</span>${x.own?`<b data-del="${n}" title="不再联想这个词" aria-label="删除">×</b>`:''}</div>`).join('');
+  const a=i.getBoundingClientRect(), b=f.getBoundingClientRect(), phone=innerWidth<700;
+  sug.style.top=a.bottom-b.top+4+'px'; sug.style.left=(phone?0:a.left-b.left)+'px'; sug.style.width=(phone?b.width:Math.max(a.width,Math.min(260,b.right-a.left-12)))+'px';
+  if(!phone&&a.left-b.left+Math.max(a.width,260)>b.width-12) sug.style.left=Math.max(12,a.right-b.left-Math.max(a.width,260))+'px', sug.style.width=Math.max(a.width,Math.min(260,a.right-b.left-12))+'px';
+  sug.hidden=false; sug.scrollLeft=sug.scrollTop=0; i.setAttribute('aria-expanded','true');
+}
+const mark=n=>{at=(n+items.length)%items.length; [...sug.children].forEach((e,i)=>e.setAttribute('aria-selected',i===at)); sug.children[at].scrollIntoView({block:'nearest',inline:'nearest'}); cur.setAttribute('aria-activedescendant','sg'+at)};
+function pick(n){const i=cur,v=items[n].v; i.value=v; remember(i.name,v,true); shut(); render(); i.focus(); i.setSelectionRange(v.length,v.length)}
+SUGF.forEach(k=>{const i=f[k]; for(const [a,v] of Object.entries({role:'combobox','aria-autocomplete':'list','aria-controls':'sug','aria-expanded':'false',autocomplete:'off',autocorrect:'off',autocapitalize:'words',spellcheck:'false'})) i.setAttribute(a,v);
+  i.addEventListener('input',e=>{if(!e.isComposing) open(i)});
+  i.addEventListener('compositionend',()=>open(i));
+  i.addEventListener('focus',()=>{if(!i.value) open(i)});
+  i.addEventListener('blur',shut);
+  i.addEventListener('change',()=>remember(k,i.value));
+  i.addEventListener('keydown',e=>{if(e.isComposing||sug.hidden) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); mark(e.key==='ArrowDown'?at+1:at<0?-1:at-1)}
+    else if(e.key==='Enter'&&at>=0){e.preventDefault(); pick(at)} else if(e.key==='Escape') shut()});
+});
+sug.addEventListener('mousedown',e=>e.preventDefault());   // 点联想词时输入框不失去焦点
+sug.addEventListener('click',e=>{const x=e.target.closest('[data-del]'), o=e.target.closest('[data-n]');
+  if(x){forget(cur.name,items[x.dataset.del].v); open(cur)} else if(o) pick(+o.dataset.n)});
 render();
 // 离线使用：第一次联网打开时把整套文件存到手机里
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
