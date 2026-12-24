@@ -1,5 +1,5 @@
 // 版本号由程序内容算出：内容一变，手机联网打开时就会下载新版，并自动换上
-const V='labels-d01663c045df', F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='labels-2fa549dd5ecc', F=['./','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil((async()=>{
   const old=(await caches.keys()).filter(x=>/^labels?-/.test(x)&&x!==V);
