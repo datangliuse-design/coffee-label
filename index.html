@@ -126,8 +126,12 @@ main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16
 form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
 form.typing .act{position:static}
+.act.rise{animation:rise .32s cubic-bezier(.2,.8,.25,1)}@keyframes rise{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.act.rise{animation:none}}
 .act button{padding:9px 4px}.act [hidden]+button{grid-column:1/-1}
 }
+/* 手机上不留滚动边距：键盘弹出后会被误判成「位置不对」，一打字页面就跳。遮挡由程序自己处理 */
+@media(pointer:coarse){html{scroll-padding:0}}
 #save{border:0;padding:20px;max-width:min(92vw,560px);border-radius:8px;text-align:center}#save::backdrop{background:#000a}
 #save img{width:100%;border:1px solid #ddd;display:block;-webkit-touch-callout:default}#save p{margin:12px 0}#save button{width:100%;min-height:44px}
 @media print{body{display:block;background:#fff;min-height:0}form,main,dialog,#toast{display:none!important}#sheets{display:block}#sheets svg{display:block;break-after:page}#sheets svg:last-child{break-after:auto}}
@@ -393,8 +397,12 @@ try{Object.keys(localStorage).filter(k=>/^(f:https|css[456]$|font3$)/.test(k)).f
 let saved={}; try{saved=JSON.parse(store.get('label4'))||{}}catch(e){}
 for(const [k,v] of Object.entries({...DEF,...saved})) if(k in DEF){ if(BOOL.includes(k)) f[k].checked=v; else f[k].value=v; }
 // 烘焙日期：没有特意选过日期时，打开开关就用当天，不沿用上次留下的旧日期
-let picked=f.dateOn.checked; const freshDate=()=>{if(!picked&&!f.dateOn.checked&&f.date.value!==today()){f.date.value=today(); return true}}; freshDate();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&freshDate()) render()});
+let picked=f.dateOn.checked; const freshDate=()=>{if(!picked&&!f.dateOn.checked&&f.date.value!==today()){f.date.value=today(); return true}};
+// 到了新的一天：日期一律换成当天（同一天里自己选过的不动）。开关开着时提示一下，可以撤销
+let openDay=store.get('day1'), rolled=null;
+const newDay=()=>{const t=today(); if(openDay===t) return freshDate(); openDay=t; store.set('day1',t); const old=f.date.value; if(old===t) return; f.date.value=t; picked=false; if(f.dateOn.checked&&old) rolled=old; return true};
+const tellDay=()=>{if(!rolled) return; const old=rolled; rolled=null; toast('烘焙日期已换成今天',()=>{f.date.value=old; picked=true; render()})};
+newDay(); document.addEventListener('visibilitychange',()=>{if(!document.hidden&&newDay()){render(); tellDay()}});
 f.addEventListener('change',e=>{const k=e.target.name; if(k==='w'||k==='h'){const v=String(read()[k]); if(e.target.value!==v){e.target.value=v; e.target.dispatchEvent(new Event('input',{bubbles:true}))}}});   // 超出范围的数字改成实际用的
 f.addEventListener('input',e=>{
   if(e.target.name==='date') picked=!!f.date.value;
@@ -562,7 +570,7 @@ function drawHist(){
   let last='';   // 日期变了就插一条分割栏
   HL.innerHTML=hist.map((x,i)=>{const g=day(x.t), bar=g===last?'':`<li class="day">${g}</li>`; last=g;
     const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
-    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.roast+' × '+d.bean:'',d.priceOn?d.price:'',d.dateOn?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
+    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.roast+' × '+d.bean:'',d.priceOn?d.price:'',d.dateOn&&d.date?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
     return bar+`<li><button type="button" data-load="${i}"><strong>${esc([d.origin,d.variety,d.process].filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${hm(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
   $('histnone').hidden=hist.length>0;
 }
@@ -590,25 +598,31 @@ TEXT.forEach(k=>{const i=f[k], w=document.createElement('span'), b=document.crea
 // ---- 手机键盘：iPhone 弹出键盘时会把页面往上推，收起后不会推回来。这里记住输入前的位置，收起后滚回去
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&e.tagName==='INPUT'&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
-  let from=null, last=null, goal=null, ty=0, timers=[], bar=0;
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0;
+  // 换到被标签挡住的输入框时（键盘上的 ∧ ∨），把它挪到标签下面；本来就看得见就不动
+  const uncover=()=>{const i=document.activeElement; if(!typing(i)||innerWidth>=700) return; const d=i.getBoundingClientRect().top-document.querySelector('main').getBoundingClientRect().bottom-26; if(d<-20) scrollBy({top:d,behavior:'instant'})};
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; clearTimeout(bar); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
+  // 按钮条从屏幕下方升上来；如果页面已经在最底部、它本来就看得见，就不做动画
+  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); chk=setTimeout(uncover,450); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
     if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
-    clearTimeout(bar); bar=setTimeout(()=>f.classList.remove('typing'),300);   // 等键盘收下去再放回来
+    clearTimeout(chk); clearTimeout(bar); bar=setTimeout(back,300);   // 等键盘收下去再放回来
     if(from===null) return;
     // 中途换到别的输入框时，保证最后填的那个看得见
     const top=last.getBoundingClientRect().top+scrollY, lo=document.querySelector('main').offsetHeight+30, hi=innerHeight-document.querySelector('.act').offsetHeight-last.offsetHeight-10;
     goal=innerWidth<700?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null;
     put(); timers=[60,200,400,700].map(t=>setTimeout(put,t)); timers.push(setTimeout(stop,750));
   },0));
+  // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&typing(e.target)){e.preventDefault(); e.target.blur()}});
   if(vv) vv.addEventListener('resize',put);
   // 自己动手上下滑过页面，就停在滑到的地方
   addEventListener('touchstart',e=>{ty=e.touches[0].clientY; stop()},{passive:true});
   addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-ty)>12&&!(e.target.closest&&e.target.closest('#sug,#view'))) from=null},{passive:true});
 }
-render();
+render(); tellDay();
 // 离线使用：第一次联网打开时把整套文件存到手机里
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
   // 新版下载好就自动换上；正在输入或开着弹窗时先等一等，不打断操作。填的内容和历史都存在本机，不会丢
