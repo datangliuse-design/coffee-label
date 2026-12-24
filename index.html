@@ -546,6 +546,12 @@ HL.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) retur
 render();
 // 离线使用：第一次联网打开时把整套文件存到手机里
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  // 新版下载好就自动换上；正在输入或开着弹窗时先等一等，不打断操作。填的内容和历史都存在本机，不会丢
+  const SW=navigator.serviceWorker; let had=!!SW.controller, due=false;
+  const swap=()=>{const a=document.activeElement; if(!due||(a&&/^(INPUT|SELECT)$/.test(a.tagName))||document.querySelector('dialog[open]')) return;
+    due=false; try{sessionStorage.setItem('fresh','1')}catch(e){} location.reload()};
+  SW.addEventListener('controllerchange',()=>{if(had&&!due){due=true; swap(); setInterval(swap,1000)} had=true});
+  try{if(sessionStorage.getItem('fresh')){sessionStorage.removeItem('fresh'); toast('已更新到最新版')}}catch(e){}
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
     const check=()=>{if(navigator.onLine) r.update().catch(()=>{})};
     check(); document.addEventListener('visibilitychange',()=>{if(!document.hidden) check()});
