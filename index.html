@@ -885,13 +885,13 @@ if(!/Android/.test(navigator.userAgent)){
 // ---- 手机键盘：点输入框时由程序一次把它放到标签下面，再弹键盘，不让 iPhone 自己推画面（两边一起动就会闪）。收起后滚回原来的位置
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport, phone=()=>innerWidth<700;
-  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, own=false, py=0, gl=null, sh=0, left=0;
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, hold=false, swap=false, own=false, py=0, gl=null, sh=0, left=0;
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
   const main=document.querySelector('main'), act=document.querySelector('.act'), box=()=>document.activeElement, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const css=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'style').get.call(f);   // f.style 是表单里名叫 style 的隐藏项，不能直接用
   const offs=()=>vv?Math.max(0,vv.offsetTop):0, topOf=i=>{let y=-scrollY; for(let e=i;e;e=e.offsetParent) y+=e.offsetTop; return y};   // 不受滑动动画影响的位置
   // 弹键盘的那一刻不滚动页面：iPhone 要晚一点才知道滚动了，会按旧位置以为输入框被挡住，再推一次画面。先把表单整个上移，等手指开始滑动时才换成真正的滚动。这里也不能做滑动动画：动画途中输入框还在旧位置，iPhone 同样会推
-  const shift=(i,y)=>{sh+=y-topOf(i); css.top=sh+'px'}, commit=()=>{if(!sh) return; const to=scrollY-sh+offs(); sh=0; css.top=''; const max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  const shift=(i,y)=>{sh+=y-topOf(i); css.top=sh+'px'}, commit=()=>{const F=parseFloat(main.style.marginBottom)||0; if(!sh&&!F) return; const to=scrollY-sh+(sh?offs():0)-F; sh=0; css.top=''; main.style.marginBottom=''; const max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
   // 内容换位置时滑过去，不要一下子跳
   const glide=fn=>{const a=f.getBoundingClientRect().top; if(gl){gl.cancel(); gl=null} fn(); const d=a-f.getBoundingClientRect().top; if(Math.abs(d)>3&&!calm&&f.animate) gl=f.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})};
   // 用键盘上的 ∧ ∨ 换框时系统仍会推画面：标签跟着可见区域的顶部走，速度和键盘差不多
@@ -909,9 +909,11 @@ if(matchMedia('(pointer:coarse)').matches){
       gt=setTimeout(flat,320)}};   // 自己计时：浏览器的结束通知有时会来得太早
   // 键盘弹出后核对：已经在标签下面、又没被键盘挡住就不动。Safari 报的高度不包括键盘上方的工具条和网址条，要另外留出来
   const reveal=()=>{pin(); const i=box(); if(!typing(i)||!phone()) return false; slim();
-    const y=topOf(i), t=offs(), b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?(navigator.standalone?50:96):0), want=spot(); if(Math.abs(y-want)<4||(y>=want-28&&y+i.offsetHeight<=b-6)) return false;
-    shift(i,want); return true};
-  const sure=()=>{clearTimeout(chk); zoom(); if(left>0&&reveal()) left--};   // 每次点入最多校正两次，不和系统来回抢
+    const y=topOf(i), t=offs(), b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?(navigator.standalone?50:96):0), want=spot(); if(Math.abs(y-want)<4) return false;
+    if(from===null&&y>=want-28&&y+i.offsetHeight<=b-6) return false;   // 自己滑到这里的，看得见就不动
+    glide(()=>shift(i,want)); return true};
+  const nudge=()=>{if(offs()>=1||hold) return; const y=scrollY; scrollTo({top:y+1,behavior:'instant'}); setTimeout(()=>{if(!hold&&Math.abs(scrollY-y)<=1) scrollTo({top:y,behavior:'instant'})},30)};   // 让画面和程序记的位置重新对齐
+  const sure=()=>{clearTimeout(chk); zoom(); if(left>0){if(reveal()) left--; if(swap){swap=false; nudge(); chk=setTimeout(sure,300)}}};   // 每次点入最多校正两次，不和系统来回抢
   // 标签对准正在填的字：大格子按光标所在的那一行，其他框按对应的字
   let zk=''; const PAIR=[['priceName','price'],['tBean','bean'],['tRoast','roast'],['tDate','date']];   // 说明和数字一起入镜
   zoom=()=>{const i=box(), n=now(), on=typing(i)&&innerWidth<700&&f.classList.contains('typing'); SLIDE.forEach((s,x)=>{if(!on||x!==n) s.classList.remove('zoom')}); if(!on){zk=''; return}
@@ -934,12 +936,15 @@ if(matchMedia('(pointer:coarse)').matches){
   // 轻点输入框（或它上面的标题）：自己接管。滑动、长按和已经在填的框都不管，照系统的来
   let tap=null;
   f.addEventListener('touchstart',e=>{const t=e.target, l=!typing(t)&&!t.closest('button,select,input,summary')&&t.closest('label'), i=typing(t)?t:l&&typing(l.control)?l.control:null; tap=i&&e.touches.length===1&&i!==box()&&!i.disabled&&phone()?{i,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
-  let sx=0, sy=0, bl=0; const busy='button,select,input:not(:disabled),textarea,label,summary,a,#sug,#view,#toast,dialog';
-  addEventListener('touchstart',e=>{sx=e.touches[0].clientX; sy=e.touches[0].clientY; const t=e.target; bl=e.touches.length===1&&typing(box())&&!(t.closest&&t.closest(busy))?Date.now():0},{passive:true});
+  let sx=0, sy=0, bl=0, moved=false, ct=0; const later=()=>{clearTimeout(ct); ct=setTimeout(()=>{moved=false; if(!hold&&typing(box())&&phone()) commit()},260)};   // 从输入框上开始滑的，等停下来再换成滚动
+  const busy='button,select,input:not(:disabled),textarea,label,summary,a,#sug,#view,#toast,dialog';
+  addEventListener('touchstart',e=>{sx=e.touches[0].clientX; sy=e.touches[0].clientY; const t=e.target; bl=e.touches.length===1&&typing(box())&&!(t.closest&&t.closest(busy))?Date.now():0; hold=true; clearTimeout(ct); if(bl) commit()},{passive:true});
+  addEventListener('touchmove',e=>{if(!moved&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9&&!(e.target.closest&&e.target.closest('#sug,#view'))){moved=true; left=0; clearTimeout(chk)}},{passive:true});
+  for(const k of ['touchend','touchcancel']) addEventListener(k,e=>{if(e.touches.length) return; hold=false; if(moved) later()},{passive:true});
+  addEventListener('scroll',()=>{if(moved&&!hold) later()},{passive:true});
   addEventListener('touchmove',e=>{if(bl&&(e.touches.length>1||Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9)) bl=0},{passive:true});
   addEventListener('touchcancel',()=>bl=0,{passive:true});
   addEventListener('touchend',e=>{const t0=bl; bl=0; if(!t0||Date.now()-t0>500||!typing(box())) return; if(e.cancelable) e.preventDefault(); box().blur()},{passive:false});
-  addEventListener('touchmove',e=>{if(sh&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9) commit()},{passive:true});
   f.origin.addEventListener('touchend',()=>setTimeout(zoom,80)); f.origin.addEventListener('keyup',()=>zoom());
   f.addEventListener('touchmove',e=>{if(tap&&Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>9) tap=null},{passive:true});
   f.addEventListener('touchend',e=>{const p=tap; tap=null; if(!p||Date.now()-p.t>400||!e.cancelable) return; e.preventDefault(); jump(p.i)});
@@ -947,7 +952,7 @@ if(matchMedia('(pointer:coarse)').matches){
   const back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); if(off&&phone()){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
   f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); [bar,chk].forEach(clearTimeout); left=2; f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
     if(from===null) from=goal!==null?goal:scrollY; stop(); if(!own) slim(); zoom(); pin(); last=e.target;
-    chk=setTimeout(sure,own?500:320)});
+    swap=!!(vv&&vv.height<innerHeight-120); chk=setTimeout(sure,swap?180:own?500:320)});   // swap：键盘本来就开着，只是换了个框
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
     [bar,chk].forEach(clearTimeout); bar=setTimeout(back,300);   // 等键盘收下去再放回来
