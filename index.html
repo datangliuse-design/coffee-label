@@ -15,13 +15,13 @@ input,select{width:100%;font:inherit;color:#111;padding:7px 9px;border:1px solid
 input:disabled{background:#eee;color:#999;border-color:#ddd;cursor:not-allowed}label:has(:disabled){color:#999}
 input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #111;outline-offset:1px}
 .r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.c{display:flex;gap:8px;align-items:center}.c input{width:auto;margin:0}
+.c{display:flex;gap:8px;align-items:center;width:fit-content}.c input{width:auto;margin:0}
 input[type=date]{min-width:0;-webkit-appearance:none;appearance:none;text-align:left}
 .sw{cursor:pointer;color:#111;font-size:15px}
 .c.sw input{-webkit-appearance:none;appearance:none;flex:none;width:44px;height:26px;min-height:0;padding:0;border:0;border-radius:13px;background:#bbb;position:relative;cursor:pointer}
 .c.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
 .c.sw input:checked{background:#111}.c.sw input:checked::after{left:21px}
-.c.sw.sm{position:relative;flex-direction:row-reverse;justify-content:flex-end;min-height:0;height:19.5px;font-size:13px;color:var(--mut)}.c.sw.sm::before{content:"";position:absolute;inset:-12px 0 -5px}
+.c.sw.sm{position:relative;flex-direction:row-reverse;justify-content:flex-end;min-height:0;height:19.5px;font-size:13px;color:var(--mut)}.c.sw.sm::before{content:"";position:absolute;inset:-12px -8px -5px 0}
 .c.sw.sm input{width:38px;height:22px;border-radius:11px}.c.sw.sm input::after{top:2px;left:2px;width:18px;height:18px}.c.sw.sm input:checked::after{left:18px}
 @media(prefers-reduced-motion:reduce){.c.sw input::after{transition:none}}
 hr{border:0;border-top:1px solid #ddd;width:100%;margin:4px 0}
@@ -656,7 +656,7 @@ function drawHist(){
 }
 let undo=null, tt=0;
 // 提示：固定在屏幕底部；历史窗口上下各留 72px，不会被它盖住
-function toast(msg,fn){undo=fn; $('toast').querySelector('span').textContent=msg; $('toast').querySelector('button').hidden=!fn; $('toast').classList.toggle('solo',!fn); (HB.open?HB:document.body).appendChild($('toast')); $('toast').hidden=false; clearTimeout(tt); tt=setTimeout(()=>$('toast').hidden=true,7000)}
+function toast(msg,fn){undo=fn; $('toast').querySelector('span').textContent=msg; $('toast').querySelector('button').hidden=!fn; $('toast').classList.toggle('solo',!fn); (HB.open?HB:document.body).appendChild($('toast')); $('toast').hidden=false; clearTimeout(tt); tt=setTimeout(()=>$('toast').hidden=true,fn?4000:2000)}
 $('toast').querySelector('button').onclick=()=>{$('toast').hidden=true; const u=undo; undo=null; if(u) u()};
 $('hist').onclick=()=>{$('toast').hidden=true; hload(); drawHist(); HB.showModal(); HL.scrollTop=0};
 $('histclose').onclick=()=>HB.close();
