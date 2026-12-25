@@ -34,7 +34,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #view:focus{outline:0}#view:focus-visible{outline:2px solid #111;outline-offset:4px}
 #view.drag{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}#view.drag *{cursor:grabbing!important}
 .slide{flex:0 0 100%;height:100%;box-shadow:0 1px 2px #0000000f,0 8px 22px #0000001f;opacity:.45;transition:opacity .2s;scroll-snap-align:center;scroll-snap-stop:always}
-.slide[aria-hidden=false]{opacity:1}.slide[aria-hidden=true],.slide[aria-hidden=true] *{cursor:pointer!important}@media(prefers-reduced-motion:reduce){.slide{transition:none}}
+.slide[aria-hidden=false]{opacity:1}#view .slide svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.slide[aria-hidden=true]{box-shadow:none}#view .slide[aria-hidden=true] svg{transform:scale(.86);transform-origin:0 50%;border-radius:inherit;box-shadow:0 1px 2px #0000000f,0 8px 22px #0000001f}#view .slide[aria-hidden=true]:first-child svg{transform-origin:100% 50%}.slide[aria-hidden=true],.slide[aria-hidden=true] *{cursor:pointer!important}@media(prefers-reduced-motion:reduce){.slide,#view .slide svg{transition:none}}
 #view.fade{-webkit-mask:linear-gradient(90deg,#0000,#000 var(--fade) calc(100% - var(--fade)),#0000);mask:linear-gradient(90deg,#0000,#000 var(--fade) calc(100% - var(--fade)),#0000)}
 .nav{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent var(--chev) center/20px no-repeat;transform:rotate(90deg)}.nav[data-go="1"]{transform:rotate(-90deg)}
 .nav:disabled{opacity:.2;cursor:default}@media(hover:hover){button.nav:not(:disabled):hover{background-color:#dadad7}}
@@ -56,7 +56,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #sug b{font-weight:400;color:#777;align-self:stretch;display:flex;align-items:center;justify-content:center;width:36px}#sug b:hover{color:#111}
 #sug [aria-selected=true]{background:#e9e9e7}@media(hover:hover){#sug [role=option]:hover{background:#f1f1ef}}
 @media(pointer:coarse){#sug [role=option]{min-height:44px;font-size:16px}#sug b{width:44px}}
-#edit{position:relative;display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:13px;font-weight:400;color:var(--mut);text-align:left}#edit svg{color:#111;flex:none}#edit::before{content:"";position:absolute;inset:-8px -12px -10px}.flash select,.flash input{animation:flash 1.6s ease-out}@keyframes flash{0%,55%{border-color:#111;box-shadow:0 0 0 1px #111}}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{padding:5px 12px 5px 10px;font-size:14px;display:flex;align-items:center;gap:6px;flex:none}
+#edit{position:relative;display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:13px;font-weight:400;color:var(--mut);text-align:left}#edit svg{color:#111;flex:none}#edit::before{content:"";position:absolute;inset:-8px -12px -10px}.flash select,.flash input{animation:flash 1.6s ease-out}@keyframes flash{0%,55%{border-color:#111;box-shadow:0 0 0 1px #111}}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{position:relative;padding:3px 9px 3px 8px;min-height:32px;font-size:13px;display:flex;align-items:center;gap:5px;flex:none}#hist svg{width:15px;height:15px}#hist::before{content:"";position:absolute;inset:-7px -6px}
 #histbox{border:0;padding:0;border-radius:8px;width:min(94vw,520px);max-height:min(calc(100vh - 144px - 2*env(safe-area-inset-bottom)),760px);max-height:min(calc(100dvh - 144px - 2*env(safe-area-inset-bottom)),760px);overflow:hidden;color:#111}#histbox[open]{display:flex;flex-direction:column}#histbox::backdrop{background:#0008}
 .hh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #ddd}.hh h2{font-size:17px;margin:0}.hh button{padding:5px 12px;font-size:14px}
 #histlist{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}#histlist li{display:flex;border-bottom:1px solid #eee}
@@ -105,7 +105,7 @@ button{border-radius:8px;transition:background .12s}@media(hover:hover){button:n
 @media(max-width:1180px),(pointer:coarse){.pair .cx input{min-height:42px}}
 /* 豆子信息：一个能换行的大格子，固定 3 行高，再多就在框里上下滑 */
 .ta textarea{display:block;box-sizing:border-box;width:100%;height:calc(4.5em + 18px);margin:0;font:inherit;font-size:15px;line-height:1.5;padding:8px 34px 8px 11px;border:1px solid var(--ln);border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;resize:none;overflow:hidden auto;color:#111;background:#fff;-webkit-appearance:none;appearance:none;transition:border-color .12s}
-.bf{position:relative}#spell{display:flex;gap:4px;align-items:center;margin-top:6px}#spell[hidden]{display:none}#spell button{min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:#f1f1ef;color:#111;font-size:13px;text-align:left;overflow-wrap:anywhere}#spell button+button{background:none;color:#555;flex:none}#paste{position:absolute;top:-5px;right:0;min-height:0;padding:3px 0 3px 12px;border:0;background:none;font-size:13px;color:#111;text-decoration:underline;text-underline-offset:3px}#paste::before{content:"";position:absolute;inset:-10px -8px -4px}
+.bf{position:relative}.spell{display:flex;gap:4px;align-items:center;margin-top:6px}.spell[hidden]{display:none}.spell button{min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:#f1f1ef;color:#111;font-size:13px;text-align:left;overflow-wrap:anywhere}.spell button+button{background:none;color:#555;flex:none}#paste{position:absolute;top:-5px;right:0;min-height:0;padding:3px 0 3px 12px;border:0;background:none;font-size:13px;color:#111;text-decoration:underline;text-underline-offset:3px}#paste::before{content:"";position:absolute;inset:-10px -8px -4px}
 textarea::placeholder{color:#b3b3ae;opacity:1}.ta textarea:focus{border-color:#111;outline:1px solid #111;outline-offset:0}@media(hover:hover){.ta textarea:not(:focus):hover{border-color:#8b8b87}}
 .ta button.clr,.ta button.clr:hover{bottom:auto;height:40px}@media(max-width:1180px),(pointer:coarse){.ta textarea{font-size:16px}}
 /* iPad 横竖屏、横放的手机：左右两栏，控件加大到手指好点；标签靠上，不被键盘挡住 */
@@ -150,9 +150,9 @@ body.tight #dots,body.tight #info{display:none}body.tight #view{height:var(--str
 <form id="f" autocomplete="off" onsubmit="return false">
 <div class="top"><div><h1>咖啡豆标签</h1><button type="button" id="edit" aria-label="修改标签纸尺寸和图片精度" title="修改尺寸和精度"><span id="dim"></span><svg width="14" height="14" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14l.7-3.1 7.9-7.9a1.3 1.3 0 0 1 1.9 0l.5.5a1.3 1.3 0 0 1 0 1.9l-7.9 7.9L3 14zM10.4 4.2l2.4 2.4"/></svg></button></div><button type="button" id="hist"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 5.6A6.5 6.5 0 1 1 2 8.6M2.3 2.6v3.2h3.2M8.5 5v3.7l2.4 1.5"/></svg>历史记录</button></div>
 <input type="hidden" name="style" value="A">
-<div class="bf"><label>豆名、豆种、处理法<textarea name="origin" rows="3" placeholder="豆名 豆种 处理法"></textarea></label><button type="button" id="paste">粘贴识别</button><div id="spell" role="status" hidden><button type="button">拼写提示</button><button type="button">不改</button></div></div>
+<div class="bf"><label>豆名、豆种、处理法<textarea name="origin" rows="3" placeholder="豆名 豆种 处理法"></textarea></label><button type="button" id="paste">粘贴识别</button><div id="spell" class="spell" role="status" hidden><button type="button">拼写提示</button><button type="button">不改</button></div></div>
 <div class="r"><label>生豆质量（0–1.0）<input name="bean" inputmode="decimal"></label><label>烘焙系数（0–1.0）<input name="roast" inputmode="decimal"></label></div>
-<div class="pf"><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格</label><div class="pair"><input name="priceName" aria-label="价格说明" placeholder="说明"><input name="price" aria-label="价格" placeholder="价格"></div></div>
+<div class="pf"><label class="c sw sm"><input name="priceOn" type="checkbox" role="switch">价格</label><div class="pair"><input name="priceName" aria-label="价格说明" placeholder="说明"><input name="price" aria-label="价格" placeholder="价格"></div><div id="pspell" class="spell" role="status" hidden><button type="button">拼写提示</button><button type="button">不改</button></div></div>
 <div class="r"><div><label class="c sw sm"><input name="dateOn" type="checkbox" role="switch">烘焙日期</label><div class="db"><input name="date" type="date" aria-label="烘焙日期"><span id="dshow" aria-hidden="true"></span></div></div></div>
 <details><summary>标注文字</summary><div class="r"><label>生豆<input name="tBean"></label><label>烘焙<input name="tRoast"></label><label>Q<input name="tQ"></label><label>克价（只用于分栏）<input name="tPrice"></label><label>烘焙日期<input name="tDate"></label></div></details>
 <hr>
@@ -634,7 +634,7 @@ function drawHist(){
   let last='';   // 日期变了就插一条分割栏
   HL.innerHTML=hist.map((x,i)=>{const g=day(x.t), bar=g===last?'':`<li class="day">${g}</li>`; last=g;
     const d=x.d, q=v=>[v].map(s=>s&&String(s).trim()).filter(Boolean)[0]||'';
-    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.bean+' × '+d.roast:'',d.priceOn?d.price:'',d.dateOn&&d.date?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
+    const sub=[q(d.roast)&&q(d.bean)?'Q '+d.bean+' × '+d.roast:'',d.priceOn?[d.priceName,d.price].map(q).filter(Boolean).join(' '):'',d.dateOn&&d.date?d.tDate+' '+String(d.date).replace(/-/g,'.'):'',d.style==='A'?'方块':'分栏',d.w+'×'+d.h].filter(Boolean).map((x,i,l)=>`<i>${esc(x)}${i<l.length-1?'｜':''}</i>`).join('<wbr>');
     return bar+`<li><button type="button" data-load="${i}"><strong>${esc(d.origin.split('\n').map(x=>x.trim()).filter(Boolean).join(' ')||'未命名')}</strong><span>${sub}</span><time>${hm(x.t)}</time></button><button type="button" class="x" data-rm="${i}" aria-label="删除这条记录" title="删除">×</button></li>`}).join('');
   $('histnone').hidden=hist.length>0;
 }
@@ -767,6 +767,29 @@ document.addEventListener('paste',e=>{const a=document.activeElement, inBox=a===
   f.origin.addEventListener('blur',spell); box2.addEventListener('mousedown',e=>e.preventDefault());
   box2.children[0].onclick=()=>{if(!hit||f.origin.value.slice(hit.from,hit.to)!==hit.was) return look(); const p=hit.from+hit.v.length, on=document.activeElement===f.origin; f.origin.value=f.origin.value.slice(0,hit.from)+hit.v+f.origin.value.slice(hit.to); settle(); shut(); if(on) f.origin.setSelectionRange(f.origin.value.length,f.origin.value.length); render(); look()};
   box2.children[1].onclick=()=>{if(hit){no=[fold(hit.was),...no].slice(0,200); store.set('spell1',JSON.stringify(no))} look()};
+  // 价格两格：左边查说明的英文，右边查数字和单位的写法。离开输入框后才查
+  const NAMES=['Greenbean','Green bean','Roasted bean','Roasted','Price','Cost'], FINE=['green','bean','beans','greenbeans','green beans','roast','roasted beans','coffee','prices'];
+  const fixName=v=>{const k=fold(v).replace(/\s+/g,' '); if(!/^[a-z ]{3,}$/.test(k)||FINE.includes(k)||NAMES.some(n=>fold(n)===k)) return null;
+    const p=k.length>=4&&NAMES.find(n=>fold(n).startsWith(k)); if(p) return p; const m=k.length>=7?2:1; let best=null, d=m+1; for(const n of NAMES){const g=gap(k,fold(n),m); if(g<d){d=g; best=n}} return best};
+  const CUR=['rmb','cny','usd','jpy','eur','hkd','twd','元','块','円','日元','人民币','¥','￥','$'], DEN=/^\d*(g|克|kg|公斤|千克|斤|磅|lb|lbs|oz|包|袋|份|杯)$/;
+  const fixPrice=v=>{v=v.trim(); const m=v.match(/^([¥￥$]?)\s*([\dOolI][\dOolI.,，。]*|[.,，。]\d[\d.]*)\s*(.*)$/); if(!m||!/\d/.test(m[2])) return null;
+    let n=m[2]; if(!/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(n)) n=n.replace(/[Oo]/g,'0').replace(/[lI]/g,'1').replace(/[,，。]/g,'.').replace(/\.{2,}/g,'.').replace(/^\./,'0.').replace(/\.$/,'').replace(/^0(\d+)$/,'0.$1'); if((n.match(/\./g)||[]).length>1) return null;
+    let u=m[3].replace(/／/g,'/').replace(/\s+/g,''), cur=u, den='';
+    if(!u) u=m[1]?'':'RMB/g';   // 只写了数字，多半是漏了单位
+    else{const a=u.replace(/[\\|、.,]|每|\/{2,}/g,'/').match(/^([^\/]*)\/?(.*)$/); cur=a[1]; den=a[2]; const slash=/[\/\\|、.,每]/.test(u); let c=cur.toLowerCase(), q=den.toLowerCase();
+      if(/\d/.test(c)||q.includes('/')) return null;
+      if(!slash&&c&&!CUR.includes(c)){const s=CUR.find(x=>c.startsWith(x)&&DEN.test(c.slice(x.length))); if(s){q=den=cur.slice(s.length); c=s; cur=cur.slice(0,s.length)}}
+      if(c&&!CUR.includes(c)){const x=/^[a-z]{2,4}$/.test(c)&&['rmb','cny','usd','jpy'].find(x=>gap(c,x,1)<=1); if(!x) return null; cur=x.toUpperCase()}
+      if(slash&&!q) den='g'; else if(q&&!DEN.test(q)){const d=q.match(/^(\d*)(\D+)$/); if(!d) return null; if(/^([qyhfv]|gg)$/.test(d[2])) den=d[1]+'g'; else if(/^(k[qyhf]|gk|kgg|kkg)$/.test(d[2])) den=d[1]+'kg'; else return null}
+      u=cur+(den?'/'+den:'')}
+    const s=m[1]+n+(u?(/^[A-Za-z]/.test(u)?' ':'')+u:''), z=x=>x.replace(/\s+/g,'').replace(/／/g,'/').toLowerCase(); return z(s)===z(v)?null:s};
+  const pb=$('pspell'); let ph=null, pt=0;
+  const plook=()=>{ph=null; if(f.priceOn.checked) for(const [i,fn] of [[f.priceName,fixName],[f.price,fixPrice]]){const v=i.value.trim(); if(!v||i===document.activeElement||no.includes('p:'+fold(v))) continue; const x=fn(v); if(x){ph={i,was:i.value,v:x}; break}}
+    pb.hidden=!ph; if(ph){pb.children[0].textContent='「'+ph.was.trim()+'」是不是 '+ph.v+'？'; pb.children[1].setAttribute('aria-label','不改 '+ph.was)}};
+  const s0=spell; spell=()=>{s0(); clearTimeout(pt); if(ph&&(ph.i.value!==ph.was||!f.priceOn.checked)){ph=null; pb.hidden=true} pt=setTimeout(plook,400)};
+  [f.priceName,f.price].forEach(i=>i.addEventListener('blur',()=>spell())); pb.addEventListener('mousedown',e=>e.preventDefault());
+  pb.children[0].onclick=()=>{if(ph&&ph.i.value===ph.was){ph.i.value=ph.v; settle(); shut(); render()} plook()};
+  pb.children[1].onclick=()=>{if(ph){no=['p:'+fold(ph.was),...no].slice(0,200); store.set('spell1',JSON.stringify(no))} plook()};
 }
 // ---- 滑到头的弹性：系统自带回弹时（iPhone 一般都有）不插手，没有时才由这里补上；安卓有自己的拉伸效果，也不管
 if(!/Android/.test(navigator.userAgent)){
@@ -799,26 +822,26 @@ if(!/Android/.test(navigator.userAgent)){
 // ---- 手机键盘：点输入框时由程序一次把它放到标签下面，再弹键盘，不让 iPhone 自己推画面（两边一起动就会闪）。收起后滚回原来的位置
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport, phone=()=>innerWidth<700;
-  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, chk2=0, mode=true, own=false, py=0, gl=null;   // mode：滚动数值是按可见区域算（iPhone）还是按整页算，挪完没到位就换另一种
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, own=false, py=0, gl=null, sh=0, left=0;
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
   const main=document.querySelector('main'), act=document.querySelector('.act'), box=()=>document.activeElement, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const css=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'style').get.call(f);   // f.style 是表单里名叫 style 的隐藏项，不能直接用
   const offs=()=>vv?Math.max(0,vv.offsetTop):0, topOf=i=>{let y=-scrollY; for(let e=i;e;e=e.offsetParent) y+=e.offsetTop; return y};   // 不受滑动动画影响的位置
-  // 把输入框挪到屏幕上 y 的位置；页面不够长就在底部临时垫高
-  const moveTo=(i,y)=>{const to=scrollY+topOf(i)-y+(mode?offs():0), max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  // 弹键盘的那一刻不滚动页面：iPhone 要晚一点才知道滚动了，会按旧位置以为输入框被挡住，再推一次画面。先把表单整个上移，等手指开始滑动时才换成真正的滚动。这里也不能做滑动动画：动画途中输入框还在旧位置，iPhone 同样会推
+  const shift=(i,y)=>{sh+=y-topOf(i); css.top=sh+'px'}, commit=()=>{if(!sh) return; const to=scrollY-sh+offs(); sh=0; css.top=''; const max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
   // 内容换位置时滑过去，不要一下子跳
   const glide=fn=>{const a=f.getBoundingClientRect().top; if(gl){gl.cancel(); gl=null} fn(); const d=a-f.getBoundingClientRect().top; if(Math.abs(d)>3&&!calm&&f.animate) gl=f.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
   // 用键盘上的 ∧ ∨ 换框时系统仍会推画面：标签跟着可见区域的顶部走，速度和键盘差不多
   const pin=()=>{const y=phone()&&typing(box())&&Math.abs((vv&&vv.scale||1)-1)<.05?offs():0; if(Math.abs(y-py)<.5) return; main.style.transition=Math.abs(y-py)>30&&!calm?'transform .26s cubic-bezier(.2,.8,.2,1)':'none'; main.style.transform=y?'translateY('+y+'px)':''; py=y};
   // 打字时标签缩矮，缩掉的高度用空白补上，下面的内容不会跳
   const slim=()=>{if(!phone()||document.body.classList.contains('tight')) return; const h=main.offsetHeight; document.documentElement.style.setProperty('--strip',clamp(Math.round(innerHeight*.19),84,160)+'px'); document.body.classList.add('tight'); main.style.marginBottom=h-main.offsetHeight+'px'};
-  const full=()=>{document.body.classList.remove('tight'); main.style.marginBottom=''; css.paddingBottom=''; size()};
+  const full=()=>{document.body.classList.remove('tight'); main.style.marginBottom=''; css.paddingBottom=''; css.top=''; sh=0; size()};
   const spot=()=>offs()+main.offsetHeight+32;
   // 键盘弹出后核对：已经在标签下面、又没被键盘挡住就不动。Safari 报的高度不包括键盘上方的工具条和网址条，要另外留出来
-  const reveal=again=>{pin(); const i=box(); if(!typing(i)||!phone()) return false; slim();
+  const reveal=()=>{pin(); const i=box(); if(!typing(i)||!phone()) return false; slim();
     const y=topOf(i), t=offs(), b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?(navigator.standalone?50:96):0), want=spot(); if(Math.abs(y-want)<4||(y>=want-28&&y+i.offsetHeight<=b-6)) return false;
-    if(again===true) mode=!mode; glide(()=>moveTo(i,want)); pin(); return true};
-  const sure=(n=5,again)=>{clearTimeout(chk); if(reveal(again)&&n>1) chk=setTimeout(()=>sure(n-1,true),80)};
+    shift(i,want); return true};
+  const sure=()=>{clearTimeout(chk); zoom(); if(left>0&&reveal()) left--};   // 每次点入最多校正两次，不和系统来回抢
   // 标签对准正在填的字：大格子按光标所在的那一行，其他框按对应的字
   let zk=''; const PAIR=[['priceName','price'],['tBean','bean'],['tRoast','roast'],['tDate','date']];   // 说明和数字一起入镜
   zoom=()=>{const i=box(), n=now(), on=typing(i)&&innerWidth<700&&f.classList.contains('typing'); SLIDE.forEach((s,x)=>{if(!on||x!==n) s.classList.remove('zoom')}); if(!on){zk=''; return}
@@ -836,23 +859,26 @@ if(matchMedia('(pointer:coarse)').matches){
     s.classList.add('zoom')};
   document.addEventListener('selectionchange',()=>{if(box()===f.origin) zoom()});
   jump=i=>{if(!typing(i)||!phone()){i.focus(); return} if(from===null) from=goal!==null?goal:scrollY; stop();
-    glide(()=>{slim(); moveTo(i,spot())}); own=true; i.focus({preventScroll:true}); own=false; if(box()!==i){full(); return}   // 没能进入输入状态就恢复原样
-    try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}};
+    if(gl){gl.cancel(); gl=null} slim(); shift(i,spot()); own=true; i.focus({preventScroll:true}); own=false; if(box()!==i){full(); return}   // 没能进入输入状态就恢复原样
+    try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){} zoom(); setTimeout(zoom,60)};   // 光标移到末尾后再对焦一次，不然会对着第一行
   // 轻点输入框（或它上面的标题）：自己接管。滑动、长按和已经在填的框都不管，照系统的来
   let tap=null;
   f.addEventListener('touchstart',e=>{const t=e.target, l=!typing(t)&&!t.closest('button,select,input,summary')&&t.closest('label'), i=typing(t)?t:l&&typing(l.control)?l.control:null; tap=i&&e.touches.length===1&&i!==box()&&!i.disabled&&phone()?{i,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+  let sx=0, sy=0; addEventListener('touchstart',e=>{sx=e.touches[0].clientX; sy=e.touches[0].clientY; if(!tap&&!e.target.closest('button,select,input,textarea,label,summary,#sug')) commit()},{passive:true});
+  addEventListener('touchmove',e=>{if(sh&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9) commit()},{passive:true});
+  f.origin.addEventListener('touchend',()=>setTimeout(zoom,80)); f.origin.addEventListener('keyup',()=>zoom());
   f.addEventListener('touchmove',e=>{if(tap&&Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>9) tap=null},{passive:true});
   f.addEventListener('touchend',e=>{const p=tap; tap=null; if(!p||Date.now()-p.t>400||!e.cancelable) return; e.preventDefault(); jump(p.i)});
   // 按钮条从屏幕下方升上来；如果页面已经在最底部、它本来就看得见，就不做动画
   const back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); if(off&&phone()){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); [bar,chk,chk2].forEach(clearTimeout); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
-    if(from===null) from=goal!==null?goal:scrollY; stop(); if(!own) glide(slim); zoom(); pin(); last=e.target;
-    chk=setTimeout(()=>sure(),own?500:320); chk2=setTimeout(()=>sure(),900)});
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); [bar,chk].forEach(clearTimeout); left=2; f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
+    if(from===null) from=goal!==null?goal:scrollY; stop(); if(!own) slim(); zoom(); pin(); last=e.target;
+    chk=setTimeout(sure,own?500:320)});
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
-    [bar,chk,chk2].forEach(clearTimeout); bar=setTimeout(back,300);   // 等键盘收下去再放回来
+    [bar,chk].forEach(clearTimeout); bar=setTimeout(back,300);   // 等键盘收下去再放回来
     pin();
-    glide(()=>{const pos=topOf(last)+scrollY, was=main.offsetHeight+(parseFloat(main.style.marginBottom)||0); full(); zoom(); if(from===null) return;
+    glide(()=>{css.top=''; sh=0; const pos=topOf(last)+scrollY, was=main.offsetHeight+(parseFloat(main.style.marginBottom)||0); full(); zoom(); if(from===null) return;
       // 中途换到别的输入框时，保证最后填的那个看得见
       const top=pos+main.offsetHeight-was, lo=main.offsetHeight+30, hi=innerHeight-act.offsetHeight-last.offsetHeight-10;
       goal=phone()?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null; put()});
@@ -860,7 +886,7 @@ if(matchMedia('(pointer:coarse)').matches){
   },0));
   // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&typing(e.target)&&e.target.tagName==='INPUT'){e.preventDefault(); e.target.blur()}});
-  if(vv){vv.addEventListener('resize',()=>{pin(); put(); clearTimeout(chk); chk=setTimeout(()=>sure(),320)}); vv.addEventListener('scroll',pin); addEventListener('scroll',pin,{passive:true})}
+  if(vv){vv.addEventListener('resize',()=>{pin(); put(); clearTimeout(chk); chk=setTimeout(sure,320)}); vv.addEventListener('scroll',pin); addEventListener('scroll',pin,{passive:true})}
   // 自己动手上下滑过页面，就停在滑到的地方
   addEventListener('touchstart',e=>{ty=e.touches[0].clientY; stop()},{passive:true});
   addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-ty)>12&&!(e.target.closest&&e.target.closest('#sug,#view'))) from=null},{passive:true});
