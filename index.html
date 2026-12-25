@@ -66,7 +66,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #histlist .x{width:52px;flex:none;color:#666;font-size:18px}#histlist button:focus-visible{outline-offset:-3px}@media(hover:hover){#histlist button:hover{background:#f1f1ef}}
 #histlist:not(:empty){min-height:clamp(0px,100vh - 330px,min(44vh,300px))}#histnone{margin:0;padding:28px 24px;min-height:clamp(0px,100vh - 330px,min(44vh,300px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#555;text-align:center;text-wrap:balance}#histnone b{color:#111;font-weight:600}.hf{padding:12px 16px;border-top:1px solid #ddd}.hf button{width:100%}
 #toast{position:fixed;z-index:9;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;border-radius:6px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:12px;white-space:nowrap;min-height:44px;font-size:15px}
-#toast button{background:none;color:#fff;border:0;text-decoration:underline;padding:6px 10px}#histbox #toast{bottom:calc(14px + env(safe-area-inset-bottom));height:44px;padding:0 8px 0 16px;background:#fff;color:#111;box-shadow:0 4px 18px #0006}#histbox #toast button{min-height:0;height:44px;padding:0 10px;color:#111}
+#toast.solo,#histbox #toast.solo{padding-left:16px;padding-right:16px;justify-content:center;text-align:center}#toast button{background:none;color:#fff;border:0;text-decoration:underline;padding:6px 10px}#histbox #toast{bottom:calc(14px + env(safe-area-inset-bottom));height:44px;padding:0 8px 0 16px;background:#fff;color:#111;box-shadow:0 4px 18px #0006}#histbox #toast button{min-height:0;height:44px;padding:0 10px;color:#111}
 /* 控件外观：各浏览器自带的箭头和图标样子不同，统一换成同一套细线图标 */
 :root{--ln:#c9c9c5;--mut:#5f5f5b;--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23111' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");--cal:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23111' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='3' width='12' height='11' rx='2'/%3E%3Cpath d='M2 6.5h12M5.2 1.5v3M10.8 1.5v3'/%3E%3C/svg%3E")}
 label,legend,summary{color:var(--mut)}
@@ -134,7 +134,7 @@ form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + en
 form.typing .act{position:static}
 /* 打字时标签放大到正在填的那几个字；屏幕矮时标签只留一条，免得和键盘抢地方 */
 .slide.zoom{overflow:hidden}#view .zoom svg{display:block;width:var(--fw);height:var(--fh);transform-origin:0 0;transform:translate(var(--zx),var(--zy)) scale(var(--zs));transition:transform .22s}
-body.tight #dots,body.tight #info{display:none}body.tight #view{height:96px}body.tight .slide{height:96px!important}body.tight main{gap:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:4px}
+body.tight #dots,body.tight #info{display:none}body.tight #view{height:var(--strip,96px)}body.tight .slide{height:var(--strip,96px)!important}body.tight main{gap:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:4px}
 @media(prefers-reduced-motion:reduce){#view .zoom svg{transition:none}}
 
 .act.rise{animation:rise .32s cubic-bezier(.2,.8,.25,1)}@keyframes rise{from{transform:translateY(100%)}}
@@ -142,7 +142,7 @@ body.tight #dots,body.tight #info{display:none}body.tight #view{height:96px}body
 .act button{padding:9px 4px}.act [hidden]+button{grid-column:1/-1}
 }
 /* 手机上不留滚动边距：键盘弹出后会被误判成「位置不对」，一打字页面就跳。遮挡由程序自己处理 */
-@media(pointer:coarse){html{scroll-padding:0}}
+@media(pointer:coarse){html{scroll-padding:0;overflow-anchor:none}}
 #save{border:0;padding:20px;max-width:min(92vw,560px);border-radius:8px;text-align:center}#save::backdrop{background:#000a}
 #save img{width:100%;border:1px solid #ddd;display:block;-webkit-touch-callout:default}#save p{margin:12px 0}#save button{width:100%;min-height:44px}
 @media print{body{display:block;background:#fff;min-height:0}form,main,dialog,#toast{display:none!important}#sheets{display:block}#sheets svg{display:block;break-after:page}#sheets svg:last-child{break-after:auto}}
@@ -640,7 +640,7 @@ function drawHist(){
 }
 let undo=null, tt=0;
 // 提示：固定在屏幕底部；历史窗口上下各留 72px，不会被它盖住
-function toast(msg,fn){undo=fn; $('toast').querySelector('span').textContent=msg; $('toast').querySelector('button').hidden=!fn; (HB.open?HB:document.body).appendChild($('toast')); $('toast').hidden=false; clearTimeout(tt); tt=setTimeout(()=>$('toast').hidden=true,7000)}
+function toast(msg,fn){undo=fn; $('toast').querySelector('span').textContent=msg; $('toast').querySelector('button').hidden=!fn; $('toast').classList.toggle('solo',!fn); (HB.open?HB:document.body).appendChild($('toast')); $('toast').hidden=false; clearTimeout(tt); tt=setTimeout(()=>$('toast').hidden=true,7000)}
 $('toast').querySelector('button').onclick=()=>{$('toast').hidden=true; const u=undo; undo=null; if(u) u()};
 $('hist').onclick=()=>{$('toast').hidden=true; hload(); drawHist(); HB.showModal(); HL.scrollTop=0};
 $('histclose').onclick=()=>HB.close();
@@ -796,25 +796,28 @@ if(!/Android/.test(navigator.userAgent)){
   const come=()=>{[0,300,1000].forEach(t=>setTimeout(check,t)); setTimeout(()=>{if(!document.hidden) snap=null},1100)};
   document.addEventListener('visibilitychange',()=>document.hidden?leave():come()); addEventListener('pagehide',leave); addEventListener('pageshow',e=>{if(e.persisted) come()});
 }
-// ---- 手机键盘：iPhone 弹出键盘时会把页面往上推，收起后不会推回来。这里记住输入前的位置，收起后滚回去
+// ---- 手机键盘：点输入框时由程序一次把它放到标签下面，再弹键盘，不让 iPhone 自己推画面（两边一起动就会闪）。收起后滚回原来的位置
 if(matchMedia('(pointer:coarse)').matches){
-  const typing=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
-  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, chk2=0, mode=true;   // mode：滚动数值是按可见区域算（iPhone）还是按整页算，挪完没到位就换另一种
+  const typing=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport, phone=()=>innerWidth<700;
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, chk2=0, mode=true, own=false, py=0, gl=null;   // mode：滚动数值是按可见区域算（iPhone）还是按整页算，挪完没到位就换另一种
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
-  const main=document.querySelector('main'), box=()=>document.activeElement;
-  // 把输入框挪到屏幕上 y 的位置；页面不够长就在底部临时垫高
+  const main=document.querySelector('main'), act=document.querySelector('.act'), box=()=>document.activeElement, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const css=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'style').get.call(f);   // f.style 是表单里名叫 style 的隐藏项，不能直接用
-  const moveTo=(i,y)=>{const to=scrollY+i.getBoundingClientRect().top-y+(mode&&vv?vv.offsetTop:0), max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
-  // iPhone 弹出键盘时会把可见区域往下推，标签还贴在原来的顶部就会被推出屏幕：让它跟着可见区域的顶部走
-  const pin=()=>{const y=vv&&innerWidth<700&&f.classList.contains('typing')&&Math.abs((vv.scale||1)-1)<.05?Math.max(0,vv.offsetTop):0; main.style.transform=y>.5?'translateY('+y+'px)':''};
-  // 键盘弹出后检查：被键盘或标签挡住才挪到标签下面，看得见就不动。屏幕太矮放不下时，先让标签滚走
-  const PILL=navigator.standalone?0:40;   // 在 Safari 里打开时，键盘上方还有一条网址
-  const reveal=again=>{pin(); const i=box(); if(!typing(i)||innerWidth>=700) return false;
-    const r=i.getBoundingClientRect(), t=vv?vv.offsetTop:0, b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?PILL:0), tight=document.body.classList.contains('tight'), m=Math.max(main.getBoundingClientRect().bottom,t), ch=SUGF.includes(i.name)?50:0;   // 有联想词的框，下面多留一条的位置
-    if(r.bottom+ch<=b-6&&r.top>=m-2) return false;
-    if(!tight&&b-m<26+r.height+ch+6){const h=main.offsetHeight; document.body.classList.add('tight'); main.style.marginBottom=h-main.offsetHeight+'px'; zoom()}   // 缩掉的高度用空白补上，下面的内容不会跳
-    if(again===true) mode=!mode; moveTo(i,Math.max(main.getBoundingClientRect().bottom,t)+26); pin(); return true};
-  // iPhone 滚动后可见区域可能又变了，挪完再核对，直到真的看得见
+  const offs=()=>vv?Math.max(0,vv.offsetTop):0, topOf=i=>{let y=-scrollY; for(let e=i;e;e=e.offsetParent) y+=e.offsetTop; return y};   // 不受滑动动画影响的位置
+  // 把输入框挪到屏幕上 y 的位置；页面不够长就在底部临时垫高
+  const moveTo=(i,y)=>{const to=scrollY+topOf(i)-y+(mode?offs():0), max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  // 内容换位置时滑过去，不要一下子跳
+  const glide=fn=>{const a=f.getBoundingClientRect().top; if(gl){gl.cancel(); gl=null} fn(); const d=a-f.getBoundingClientRect().top; if(Math.abs(d)>3&&!calm&&f.animate) gl=f.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  // 用键盘上的 ∧ ∨ 换框时系统仍会推画面：标签跟着可见区域的顶部走，速度和键盘差不多
+  const pin=()=>{const y=phone()&&typing(box())&&Math.abs((vv&&vv.scale||1)-1)<.05?offs():0; if(Math.abs(y-py)<.5) return; main.style.transition=Math.abs(y-py)>30&&!calm?'transform .26s cubic-bezier(.2,.8,.2,1)':'none'; main.style.transform=y?'translateY('+y+'px)':''; py=y};
+  // 打字时标签缩矮，缩掉的高度用空白补上，下面的内容不会跳
+  const slim=()=>{if(!phone()||document.body.classList.contains('tight')) return; const h=main.offsetHeight; document.documentElement.style.setProperty('--strip',clamp(Math.round(innerHeight*.19),84,160)+'px'); document.body.classList.add('tight'); main.style.marginBottom=h-main.offsetHeight+'px'};
+  const full=()=>{document.body.classList.remove('tight'); main.style.marginBottom=''; css.paddingBottom=''; size()};
+  const spot=()=>offs()+main.offsetHeight+32;
+  // 键盘弹出后核对：已经在标签下面、又没被键盘挡住就不动。Safari 报的高度不包括键盘上方的工具条和网址条，要另外留出来
+  const reveal=again=>{pin(); const i=box(); if(!typing(i)||!phone()) return false; slim();
+    const y=topOf(i), t=offs(), b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?(navigator.standalone?50:96):0), want=spot(); if(Math.abs(y-want)<4||(y>=want-28&&y+i.offsetHeight<=b-6)) return false;
+    if(again===true) mode=!mode; glide(()=>moveTo(i,want)); pin(); return true};
   const sure=(n=5,again)=>{clearTimeout(chk); if(reveal(again)&&n>1) chk=setTimeout(()=>sure(n-1,true),80)};
   // 标签对准正在填的字：大格子按光标所在的那一行，其他框按对应的字
   let zk=''; const PAIR=[['priceName','price'],['tBean','bean'],['tRoast','roast'],['tDate','date']];   // 说明和数字一起入镜
@@ -832,23 +835,32 @@ if(matchMedia('(pointer:coarse)').matches){
     for(const [a,v] of [['--fw',W+'px'],['--fh',F+'px'],['--zs',k],['--zx',at(cx,W,W*k)+'px'],['--zy',at(cy,H,F*k)+'px']]) s.style.setProperty(a,v);
     s.classList.add('zoom')};
   document.addEventListener('selectionchange',()=>{if(box()===f.origin) zoom()});
-  jump=i=>{if(!typing(i)||innerWidth>=700){i.focus(); return} if(from===null) from=goal!==null?goal:scrollY; moveTo(i,Math.max(main.getBoundingClientRect().bottom,vv?vv.offsetTop:0)+26); i.focus({preventScroll:true})};
+  jump=i=>{if(!typing(i)||!phone()){i.focus(); return} if(from===null) from=goal!==null?goal:scrollY; stop();
+    glide(()=>{slim(); moveTo(i,spot())}); own=true; i.focus({preventScroll:true}); own=false; if(box()!==i){full(); return}   // 没能进入输入状态就恢复原样
+    try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}};
+  // 轻点输入框（或它上面的标题）：自己接管。滑动、长按和已经在填的框都不管，照系统的来
+  let tap=null;
+  f.addEventListener('touchstart',e=>{const t=e.target, l=!typing(t)&&!t.closest('button,select,input,summary')&&t.closest('label'), i=typing(t)?t:l&&typing(l.control)?l.control:null; tap=i&&e.touches.length===1&&i!==box()&&!i.disabled&&phone()?{i,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+  f.addEventListener('touchmove',e=>{if(tap&&Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>9) tap=null},{passive:true});
+  f.addEventListener('touchend',e=>{const p=tap; tap=null; if(!p||Date.now()-p.t>400||!e.cancelable) return; e.preventDefault(); jump(p.i)});
   // 按钮条从屏幕下方升上来；如果页面已经在最底部、它本来就看得见，就不做动画
-  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); pin(); document.body.classList.remove('tight'); main.style.marginBottom=''; zoom(); size(); css.paddingBottom=''; if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); clearTimeout(chk2); chk=setTimeout(()=>sure(),450); chk2=setTimeout(()=>sure(),900); f.classList.add('typing'); pin(); zoom();   // 输入时底部按钮条不固定，免得被键盘顶上来
-    if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
+  const back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); if(off&&phone()){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); [bar,chk,chk2].forEach(clearTimeout); f.classList.add('typing');   // 输入时底部按钮条不固定，免得被键盘顶上来
+    if(from===null) from=goal!==null?goal:scrollY; stop(); if(!own) glide(slim); zoom(); pin(); last=e.target;
+    chk=setTimeout(()=>sure(),own?500:320); chk2=setTimeout(()=>sure(),900)});
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
-    clearTimeout(chk); clearTimeout(chk2); clearTimeout(bar); bar=setTimeout(back,300);   // 等键盘收下去再放回来
-    if(from===null) return;
-    // 中途换到别的输入框时，保证最后填的那个看得见
-    const top=last.getBoundingClientRect().top+scrollY, lo=main.offsetHeight+(parseFloat(main.style.marginBottom)||0)+30, hi=innerHeight-document.querySelector('.act').offsetHeight-last.offsetHeight-10;
-    goal=innerWidth<700?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null;
-    put(); timers=[60,200,400,700].map(t=>setTimeout(put,t)); timers.push(setTimeout(stop,750));
+    [bar,chk,chk2].forEach(clearTimeout); bar=setTimeout(back,300);   // 等键盘收下去再放回来
+    pin();
+    glide(()=>{const pos=topOf(last)+scrollY, was=main.offsetHeight+(parseFloat(main.style.marginBottom)||0); full(); zoom(); if(from===null) return;
+      // 中途换到别的输入框时，保证最后填的那个看得见
+      const top=pos+main.offsetHeight-was, lo=main.offsetHeight+30, hi=innerHeight-act.offsetHeight-last.offsetHeight-10;
+      goal=phone()?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null; put()});
+    if(goal!==null){timers=[60,200,400,700].map(t=>setTimeout(put,t)); timers.push(setTimeout(stop,750))}
   },0));
   // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&typing(e.target)&&e.target.tagName==='INPUT'){e.preventDefault(); e.target.blur()}});
-  if(vv){vv.addEventListener('resize',()=>{pin(); put(); setTimeout(()=>sure(),60)}); vv.addEventListener('scroll',pin); addEventListener('scroll',pin,{passive:true})}
+  if(vv){vv.addEventListener('resize',()=>{pin(); put(); clearTimeout(chk); chk=setTimeout(()=>sure(),320)}); vv.addEventListener('scroll',pin); addEventListener('scroll',pin,{passive:true})}
   // 自己动手上下滑过页面，就停在滑到的地方
   addEventListener('touchstart',e=>{ty=e.touches[0].clientY; stop()},{passive:true});
   addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-ty)>12&&!(e.target.closest&&e.target.closest('#sug,#view'))) from=null},{passive:true});
