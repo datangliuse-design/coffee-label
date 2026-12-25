@@ -33,8 +33,8 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #view{flex:none;width:100%;box-sizing:content-box;align-items:center;padding:16px calc(var(--gap) + var(--peek)) 30px;margin:-16px 0 -30px;height:min(57.6vh,576px);display:flex;gap:var(--gap);overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;border-radius:6px}#view::-webkit-scrollbar{display:none}
 #view:focus{outline:0}#view:focus-visible{outline:2px solid #111;outline-offset:4px}
 #view.drag{scroll-snap-type:none;cursor:grabbing;user-select:none;-webkit-user-select:none}#view.drag *{cursor:grabbing!important}
-.slide{flex:0 0 100%;height:100%;box-shadow:0 1px 2px #0000000f,0 8px 22px #0000001f;opacity:.45;transition:opacity .2s;scroll-snap-align:center;scroll-snap-stop:always}
-.slide[aria-hidden=false]{opacity:1}#view .slide svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}.slide[aria-hidden=true]{box-shadow:none}#view .slide[aria-hidden=true] svg{transform:scale(.86);transform-origin:0 50%;border-radius:inherit;box-shadow:0 1px 2px #0000000f,0 8px 22px #0000001f}#view .slide[aria-hidden=true]:first-child svg{transform-origin:100% 50%}.slide[aria-hidden=true],.slide[aria-hidden=true] *{cursor:pointer!important}@media(prefers-reduced-motion:reduce){.slide,#view .slide svg{transition:none}}
+.slide{flex:0 0 100%;height:100%;--p:0;opacity:calc(1 - .55*var(--p));scroll-snap-align:center;scroll-snap-stop:always}
+#view .slide svg{transform:scale(calc(1 - .14*var(--p)));transform-origin:0 50%;border-radius:inherit}#view .slide:first-child svg{transform-origin:100% 50%}#view .slide svg,.slide.zoom,.slide.grow{box-shadow:0 1px 2px #0000000f,0 8px 22px #0000001f}.slide.grow{overflow:hidden;align-self:flex-start}#view .slide.grow svg{transform-origin:0 0;transform:none}.slide.grow{background:#fff}#view .slide.zoom svg,#view .slide.grow svg{box-shadow:none}#view .slide.grow svg>rect:first-child{stroke:none}.slide[aria-hidden=true],.slide[aria-hidden=true] *{cursor:pointer!important}
 #view.fade{-webkit-mask:linear-gradient(90deg,#0000,#000 var(--fade) calc(100% - var(--fade)),#0000);mask:linear-gradient(90deg,#0000,#000 var(--fade) calc(100% - var(--fade)),#0000)}
 .nav{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent var(--chev) center/20px no-repeat;transform:rotate(90deg)}.nav[data-go="1"]{transform:rotate(-90deg)}
 .nav:disabled{opacity:.2;cursor:default}@media(hover:hover){button.nav:not(:disabled):hover{background-color:#dadad7}}
@@ -46,7 +46,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #view svg{width:100%;height:100%}#view svg>rect:first-child{stroke:#e2e2de;stroke-width:1px;vector-effect:non-scaling-stroke}#view svg{overflow:visible}@media(min-width:700px){form{border-right:1px solid #e6e6e3}}
 #view [data-k]{cursor:text}@media(hover:hover){#view [data-k]:hover{opacity:.55}}
 #info{font-size:13px;color:#555;text-align:center;min-height:4.5em}
-#warn{color:#a40000}
+#warn{color:#a40000;text-wrap:balance}#warn:not(:empty)::before{content:"";display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-1.5px;background:currentColor;-webkit-mask:var(--wi) center/contain no-repeat;mask:var(--wi) center/contain no-repeat;--wi:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 17' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.8 2.9a2 2 0 0 1 3.4 0l5.2 8.9a2 2 0 0 1-1.7 3H3.3a2 2 0 0 1-1.7-3zM8.5 6.2v3.2M8.5 12v.01'/%3E%3C/svg%3E")}
 #sheets{display:none}
 @media(min-width:1181px){.act button{width:100%}}
 .act{display:grid;gap:12px}
@@ -56,7 +56,7 @@ main{display:flex;flex-direction:column;align-items:center;justify-content:cente
 #sug b{font-weight:400;color:#777;align-self:stretch;display:flex;align-items:center;justify-content:center;width:36px}#sug b:hover{color:#111}
 #sug [aria-selected=true]{background:#e9e9e7}@media(hover:hover){#sug [role=option]:hover{background:#f1f1ef}}
 @media(pointer:coarse){#sug [role=option]{min-height:44px;font-size:16px}#sug b{width:44px}}
-#edit{position:relative;display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:13px;font-weight:400;color:var(--mut);text-align:left}#edit svg{color:#111;flex:none}#edit::before{content:"";position:absolute;inset:-8px -12px -10px}.flash select,.flash input{animation:flash 1.6s ease-out}@keyframes flash{0%,55%{border-color:#111;box-shadow:0 0 0 1px #111}}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{position:relative;padding:3px 9px 3px 8px;min-height:32px;font-size:13px;display:flex;align-items:center;gap:5px;flex:none}#hist svg{width:15px;height:15px}#hist::before{content:"";position:absolute;inset:-7px -6px}
+#edit{position:relative;display:flex;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;font-size:13px;font-weight:400;color:var(--mut);text-align:left}#edit svg{color:#111;flex:none}#edit::before{content:"";position:absolute;inset:-8px -12px -10px}.flash select,.flash input{animation:flash 1.6s ease-out}@keyframes flash{0%,55%{border-color:#111;box-shadow:0 0 0 1px #111}}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}#hist{position:relative;padding:4px 11px 4px 10px;min-height:37px;font-size:14px;display:flex;align-items:center;gap:6px;flex:none}#hist svg{width:16px;height:16px}#hist::before{content:"";position:absolute;inset:-4px -6px}
 #histbox{border:0;padding:0;border-radius:8px;width:min(94vw,520px);max-height:min(calc(100vh - 144px - 2*env(safe-area-inset-bottom)),760px);max-height:min(calc(100dvh - 144px - 2*env(safe-area-inset-bottom)),760px);overflow:hidden;color:#111}#histbox[open]{display:flex;flex-direction:column}#histbox::backdrop{background:#0008}
 .hh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #ddd}.hh h2{font-size:17px;margin:0}.hh button{padding:5px 12px;font-size:14px}
 #histlist{list-style:none;margin:0;padding:0;overflow:auto;flex:1 1 auto;min-height:0;overscroll-behavior:contain}#histlist li{display:flex;border-bottom:1px solid #eee}
@@ -133,9 +133,9 @@ form{padding:12px 16px 0;gap:14px}h1{font-size:16px}#toast{bottom:calc(84px + en
 .act{position:sticky;bottom:0;z-index:1;grid-template-columns:3fr 2fr;gap:10px;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #ddd}
 form.typing .act{position:static}
 /* 打字时标签放大到正在填的那几个字；屏幕矮时标签只留一条，免得和键盘抢地方 */
-.slide.zoom{overflow:hidden}#view .zoom svg{display:block;width:var(--fw);height:var(--fh);transform-origin:0 0;transform:translate(var(--zx),var(--zy)) scale(var(--zs));transition:transform .22s}
+.slide.zoom{overflow:hidden}#view .slide.zoom svg{display:block;width:var(--fw);height:var(--fh);transform-origin:0 0;transform:translate(var(--zx),var(--zy)) scale(var(--zs));transition:transform .22s}
 body.tight #dots,body.tight #info{display:none}body.tight #view{height:var(--strip,96px)}body.tight .slide{height:var(--strip,96px)!important}body.tight main{gap:0;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:4px}
-@media(prefers-reduced-motion:reduce){#view .zoom svg{transition:none}}
+@media(prefers-reduced-motion:reduce){#view .slide.zoom svg{transition:none}}
 
 .act.rise{animation:rise .32s cubic-bezier(.2,.8,.25,1)}@keyframes rise{from{transform:translateY(100%)}}
 @media(prefers-reduced-motion:reduce){.act.rise{animation:none}}
@@ -348,7 +348,7 @@ function draw(d,o={}){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n(L.w)} ${n(L.h)}" ${o.size||''}>`+(o.css?`<style>${o.css}</style>`:'')+
    `<rect width="${n(L.w)}" height="${n(L.h)}" rx="${o.flat?0:17}" fill="#fff"/><g transform="translate(${M} ${M})" stroke="#fff" stroke-width="${THIN}" stroke-linejoin="round">${LOGO}</g>`+
    L.R.map(r=>`<rect x="${n(r[0])}" y="${n(r[1])}" width="${n(r[2])}" height="${n(r[3])}" ${r[4]?'fill="#000"':`fill="none" stroke="#000" stroke-width="${n(1.1+sw)}"`}/>`).join('')+
-   L.T.map(e=>`<text${o.edit&&e.k?` data-k="${e.k}"`:''} x="${n(e.x)}" y="${n(e.y)}" font-family="${e.fam}" font-weight="${e.wt}" font-size="${n(e.size)}" fill="${e.fill}"${e.fill==='#000'?st(e.fill):''}>${esc(e.t)}</text>`).join('')+`</svg>`;
+   L.T.map(e=>`<text${o.edit&&e.k?` data-k="${e.k}"`:''} x="${n(e.x)}" y="${n(e.y)}" font-family="${e.fam}" font-weight="${e.wt}" font-size="${n(e.size)}" fill="${e.fill}"${st(e.fill)}>${esc(e.t)}</text>`).join('')+`</svg>`;
 }
 function read(){
   const d={}; for(const k in DEF) d[k]=BOOL.includes(k)?f[k].checked:f[k].value; TEXT.forEach(k=>d[k]=d[k].trim());
@@ -393,9 +393,11 @@ function size(){if(document.body.classList.contains('tight')) return;   // 标�
   const st=$('stage'), c=getComputedStyle(st), gap=parseFloat(c.getPropertyValue('--gap')), min=gap+parseFloat(c.getPropertyValue('--peek')), nav=NAV[0].offsetWidth?2*(NAV[0].offsetWidth+10):0;
   const W=st.clientWidth-nav, H=VIEW.clientHeight-46, d=read(); if(!(W>0&&H>0)) return;
   const w=Math.floor(Math.min((W-2*min)*.9,H*d.w/d.h)), pad=clamp((W-w)/2,min,gap+72); const r=17*w/layout(d).w; SLIDE.forEach(s=>{s.style.height=w*d.h/d.w+'px'; s.style.borderRadius=r+'px'}); if(Math.round(w+2*pad)===vw) return;
-  vw=0; VIEW.style.width=w+'px'; VIEW.style.paddingLeft=VIEW.style.paddingRight=pad+'px'; VIEW.style.setProperty('--fade',pad-gap+'px'); VIEW.classList.toggle('fade',nav>0||w+2*pad<W-1); SLIDE.forEach(s=>s.style.flexBasis=w+'px'); VIEW.scrollTo({left:now()*step(),behavior:'instant'}); vw=VIEW.clientWidth}
+  vw=0; VIEW.style.width=w+'px'; VIEW.style.paddingLeft=VIEW.style.paddingRight=pad+'px'; VIEW.style.setProperty('--fade',pad-gap+'px'); VIEW.classList.toggle('fade',nav>0||w+2*pad<W-1); SLIDE.forEach(s=>s.style.flexBasis=w+'px'); VIEW.scrollTo({left:now()*step(),behavior:'instant'}); vw=VIEW.clientWidth; near()}
 function align(){const n=now(); DOT.forEach((b,i)=>b.setAttribute('aria-current',i===n)); NAV.forEach((b,i)=>b.disabled=i===n); SLIDE.forEach((s,i)=>s.setAttribute('aria-hidden',i!==n));
-  if(at0()!==n) VIEW.scrollTo({left:n*step(),behavior:'instant'})}
+  if(at0()!==n) VIEW.scrollTo({left:n*step(),behavior:'instant'}); near()}
+// 离中间越远越小、越淡；跟着滑动走，不另做动画
+function near(){const w=step(), x=w>0?VIEW.scrollLeft/w:now(); SLIDE.forEach((s,i)=>s.style.setProperty('--p',clamp(Math.abs(x-i),0,1).toFixed(3)))}
 const go=n=>VIEW.scrollTo({left:clamp(n,0,1)*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
 function paint(){
   f.date.disabled=f.tDate.disabled=!f.dateOn.checked;
@@ -405,7 +407,7 @@ function paint(){
   const d=read(), L=layout(d), w=[];
   STY.forEach((x,i)=>{const h=draw({...d,style:x},{edit:1}), s=SLIDE[i]; if(s._h!==h){s._h=h; s.innerHTML=h}}); align();
   const a=ratio(d.roast),b=ratio(d.bean);
-  $('dim').textContent=`${d.w} × ${d.h} mm｜${d.dpi}dpi`;
+  $('dim').textContent=`${d.w} × ${d.h} mm｜${d.dpi}dpi${d.bold?'｜加粗细线':''}`;
   const small=L.T.filter(t=>t.k&&t.size*L.s*(CJK.test(t.t)?.9:.66)<MIN).map(t=>t.t);
   if(small.length) w.push('这些字太小，可能印不清：'+[...new Set(small)].join('、')+'。');
   if(d.style==='A'&&[a,b].some(v=>v===null||v<0||v>1)) w.push('生豆质量和烘焙系数要填 0 到 1.0 之间的数，方块才准确。');
@@ -442,7 +444,10 @@ f.addEventListener('input',e=>{
   if(e.target.name==='w'||e.target.name==='h'){const v=f.w.value+'×'+f.h.value; f.preset.value=[...f.preset.options].some(o=>o.value===v)?v:'';}
   render();
 });
-VIEW.addEventListener('scroll',()=>{if(VIEW.clientWidth!==vw) return; const n=at0(); if(n!==now()){f.style.value=STY[n]; render()}},{passive:true});
+// 滑过一半先换名字，其余的等停下来再算，免得滑动时卡一下
+let later=0; const flush=()=>{if(later){clearTimeout(later); later=0; render()}};
+VIEW.addEventListener('scroll',()=>{if(VIEW.clientWidth!==vw) return; near(); const n=at0(); if(n!==now()){f.style.value=STY[n]; align(); clearTimeout(later); later=setTimeout(flush,160)} else if(later){clearTimeout(later); later=setTimeout(flush,160)}},{passive:true});
+addEventListener('pagehide',flush); document.addEventListener('visibilitychange',flush);
 if(window.ResizeObserver){const ro=new ResizeObserver(size); ro.observe($('stage')); ro.observe(VIEW)} else addEventListener('resize',size);
 DOT.forEach((b,i)=>b.onclick=()=>go(i)); NAV.forEach(b=>b.onclick=()=>go(now()+ +b.dataset.go));
 VIEW.addEventListener('keydown',e=>{const s=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0; if(s){e.preventDefault(); go(now()+s)}});
@@ -806,13 +811,14 @@ if(!/Android/.test(navigator.userAgent)){
 }
 // ---- 切到别的 App 再回来：离开时记下每个框的字，回来后如果没动过手字却变了，就换回去
 { let snap=null, lost={}, base={}, prev={};
-  const vals=()=>Object.fromEntries(TEXT.map(k=>[k,f[k].value]));
+  f.addEventListener('reset',e=>e.preventDefault());   // 从别的网页返回时，iPhone 会自动重置表单，全部变空就是这样来的
+  const ALL=Object.keys(DEF).filter(k=>k!=='style'), get=k=>BOOL.includes(k)?f[k].checked:f[k].value, vals=()=>Object.fromEntries(ALL.map(k=>[k,get(k)]));
   let ime=0; f.addEventListener('compositionstart',e=>{base[e.target.name]=e.target.value; ime=Infinity}); ['compositionend','focusout'].forEach(t=>f.addEventListener(t,()=>{if(ime===Infinity) ime=Date.now()+300}));
   // 拼音没选完就切走，输入法会把没选的字连同原来的字一起删掉
   f.addEventListener('input',e=>{const k=e.target.name; if(!TEXT.includes(k)) return; const v=e.target.value;
     if(!v&&(base[k]||prev[k])&&(Date.now()<ime||/^deleteComposition/.test(e.inputType||''))) lost[k]={v:base[k]||prev[k],t:Date.now()}; else delete lost[k]; prev[k]=v});
   const leave=()=>{if(snap) return; let fix=false; for(const k in lost) if(!f[k].value&&Date.now()-lost[k].t<1500){f[k].value=lost[k].v; fix=true} lost={}; snap=vals(); if(fix) render()};   // 没改动就不重新存，免得盖掉另一个页面刚存的
-  const check=()=>{if(!snap) return; const bad=TEXT.filter(k=>f[k].value!==snap[k]); if(!bad.length) return; bad.forEach(k=>f[k].value=snap[k]); render(); toast('已恢复切换前填的内容')};
+  const check=()=>{if(!snap) return; const bad=ALL.filter(k=>k==='date'?!f.date.value&&snap.date:get(k)!==snap[k]); if(!bad.length) return; bad.forEach(k=>{if(BOOL.includes(k)) f[k].checked=snap[k]; else f[k].value=snap[k]}); render(); toast('已恢复切换前填的内容')};
   settle=()=>{snap=null; lost={}};
   const mine=e=>{if(snap&&!document.hidden&&TEXT.every(k=>!f[k].value)) check(); if(!document.hidden&&!(e.type==='beforeinput'&&/^delete/.test(e.inputType||''))) snap=null};
   ['pointerdown','touchstart','keydown','beforeinput'].forEach(t=>addEventListener(t,mine,{capture:true,passive:true}));
@@ -830,13 +836,20 @@ if(matchMedia('(pointer:coarse)').matches){
   // 弹键盘的那一刻不滚动页面：iPhone 要晚一点才知道滚动了，会按旧位置以为输入框被挡住，再推一次画面。先把表单整个上移，等手指开始滑动时才换成真正的滚动。这里也不能做滑动动画：动画途中输入框还在旧位置，iPhone 同样会推
   const shift=(i,y)=>{sh+=y-topOf(i); css.top=sh+'px'}, commit=()=>{if(!sh) return; const to=scrollY-sh+offs(); sh=0; css.top=''; const max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
   // 内容换位置时滑过去，不要一下子跳
-  const glide=fn=>{const a=f.getBoundingClientRect().top; if(gl){gl.cancel(); gl=null} fn(); const d=a-f.getBoundingClientRect().top; if(Math.abs(d)>3&&!calm&&f.animate) gl=f.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})};
+  const glide=fn=>{const a=f.getBoundingClientRect().top; if(gl){gl.cancel(); gl=null} fn(); const d=a-f.getBoundingClientRect().top; if(Math.abs(d)>3&&!calm&&f.animate) gl=f.animate([{transform:'translateY('+d+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'})};
   // 用键盘上的 ∧ ∨ 换框时系统仍会推画面：标签跟着可见区域的顶部走，速度和键盘差不多
   const pin=()=>{const y=phone()&&typing(box())&&Math.abs((vv&&vv.scale||1)-1)<.05?offs():0; if(Math.abs(y-py)<.5) return; main.style.transition=Math.abs(y-py)>30&&!calm?'transform .26s cubic-bezier(.2,.8,.2,1)':'none'; main.style.transform=y?'translateY('+y+'px)':''; py=y};
   // 打字时标签缩矮，缩掉的高度用空白补上，下面的内容不会跳
   const slim=()=>{if(!phone()||document.body.classList.contains('tight')) return; const h=main.offsetHeight; document.documentElement.style.setProperty('--strip',clamp(Math.round(innerHeight*.19),84,160)+'px'); document.body.classList.add('tight'); main.style.marginBottom=h-main.offsetHeight+'px'};
   const full=()=>{document.body.classList.remove('tight'); main.style.marginBottom=''; css.paddingBottom=''; css.top=''; sh=0; size()};
   const spot=()=>offs()+main.offsetHeight+32;
+  // 收起时先记下标签现在的样子，恢复成整张后从那个样子展开；标签的白框、里面的字和下面的内容用同一个速度
+  let grow=[], gt=0; const flat=()=>{clearTimeout(gt); grow.forEach(a=>a.cancel()); grow=[]; SLIDE.forEach(s=>s.classList.remove('grow'))}, peel=()=>{flat(); const s=SLIDE[now()], g=s.querySelector('svg'); if(calm||!s.animate||!g||!s.classList.contains('zoom')) return ()=>{};
+    const a=s.getBoundingClientRect(), t=getComputedStyle(g).transform, m=main.getBoundingClientRect().bottom;
+    return ()=>{const z=s.querySelector('svg'), b=s.getBoundingClientRect(); if(!z||!b.height) return; s.classList.add('grow'); const c=s.getBoundingClientRect().top, d=main.getBoundingClientRect().bottom-m, o={duration:280,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}, y=v=>'translateY('+v+'px)';
+      grow=[s.animate([{height:a.height+'px',transform:y(a.top-c)},{height:b.height+'px',transform:y(b.top-c)}],o), z.animate([{transform:t},{transform:'none'}],o), $('dots').animate([{opacity:0},{opacity:1}],o)];
+      if(d>0) grow.push(main.animate([{clipPath:'inset(-400px 0 '+(d-12)+'px 0)'},{clipPath:'inset(-400px 0 -12px 0)'}],o));
+      gt=setTimeout(flat,320)}};   // 自己计时：浏览器的结束通知有时会来得太早
   // 键盘弹出后核对：已经在标签下面、又没被键盘挡住就不动。Safari 报的高度不包括键盘上方的工具条和网址条，要另外留出来
   const reveal=()=>{pin(); const i=box(); if(!typing(i)||!phone()) return false; slim();
     const y=topOf(i), t=offs(), b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?(navigator.standalone?50:96):0), want=spot(); if(Math.abs(y-want)<4||(y>=want-28&&y+i.offsetHeight<=b-6)) return false;
@@ -878,10 +891,11 @@ if(matchMedia('(pointer:coarse)').matches){
     if(typing(document.activeElement)) return;
     [bar,chk].forEach(clearTimeout); bar=setTimeout(back,300);   // 等键盘收下去再放回来
     pin();
+    const open=peel();
     glide(()=>{css.top=''; sh=0; const pos=topOf(last)+scrollY, was=main.offsetHeight+(parseFloat(main.style.marginBottom)||0); full(); zoom(); if(from===null) return;
       // 中途换到别的输入框时，保证最后填的那个看得见
       const top=pos+main.offsetHeight-was, lo=main.offsetHeight+30, hi=innerHeight-act.offsetHeight-last.offsetHeight-10;
-      goal=phone()?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null; put()});
+      goal=phone()?Math.max(0,clamp(from,top-hi,Math.max(top-hi,top-lo))):from; from=null; put()}); open();
     if(goal!==null){timers=[60,200,400,700].map(t=>setTimeout(put,t)); timers.push(setTimeout(stop,750))}
   },0));
   // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
