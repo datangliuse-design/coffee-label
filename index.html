@@ -124,7 +124,7 @@ main{justify-content:flex-start;padding:calc(28px + env(safe-area-inset-top)) 24
 @media(max-width:699px){
 html{scroll-padding:calc(var(--mh,300px) + 34px) 0 90px}
 body{grid-template-columns:minmax(0,1fr);align-content:start}
-main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:#fff;width:100%}main::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:20px;background:#fff;pointer-events:none}main::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(#fff,#fff0);pointer-events:none}
+main{order:-1;z-index:2;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:#fff;width:100%}main::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:400px;background:#fff;pointer-events:none}main::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:linear-gradient(#fff,#fff0);pointer-events:none}
 #stage{--gap:12px;--peek:18px;width:calc(100% + 32px);margin:0 -16px}#view{height:min(28.8vh,calc((100vw - 60px)*.9/var(--ar,1.333)))}
 #info{min-height:0}.hint,.nav{display:none}#dots{margin:-6px 0 -10px}#dots button{min-height:44px}#dots button::after{bottom:6px}
 #sug{display:flex;gap:8px;overflow:auto hidden;padding:8px 16px;border:0;border-radius:0;border-bottom:1px solid #ddd;box-shadow:0 6px 10px #0001;scrollbar-width:none}
@@ -749,16 +749,19 @@ document.addEventListener('paste',e=>{const a=document.activeElement, inBox=a===
   f.origin.addEventListener('compositionend',later);
 }
 // ---- 拼写提示：英文词和咖啡词库里的某个词只差一两个字母时问一句，点了才改；不像任何词的（庄园名等）不提示
-{ const box2=$('spell'), OK='coffee coffees farm farms estate station village region grade blend decaf reserve micro single origin black white wash washing lot lots roast light medium dark natural naturals north south east west hill hills mountain river lake gold special extra select fresh green bean beans roma cafe casa from with and the'.split(' ');
+{ const box2=$('spell'), OK='coffee coffees farm farms estate station village region grade blend decaf reserve micro single origin black white washing lot lots roast light medium dark natural naturals north south east west hill hills mountain river lake gold special extra select fresh green bean beans roma cafe casa from with and the'.split(' ');
   let no=[]; try{no=JSON.parse(store.get('spell1'))||[]}catch(e){}
   const V=new Map(); [...DICT.origin.flat()].forEach(w=>w.split(/[\s\-\/()]+/).forEach(x=>{const k=fold(x); if(/^[a-z']{4,}$/.test(k)&&!V.has(k)) V.set(k,x)}));
   // 差几个字母：多一个、少一个、错一个、相邻两个颠倒，都算 1
   const gap=(a,b,m)=>{if(Math.abs(a.length-b.length)>m) return 9; let p2,p=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){const c=[i]; let lo=i; for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) c[j]=Math.min(c[j],p2[j-2]+1); lo=Math.min(lo,c[j])} if(lo>m) return 9; p2=p; p=c} return p[b.length]};
   const memo=new Map(), near=k=>{if(memo.has(k)) return memo.get(k); const m=k.length>=7?2:1; let best=null, d=m+.1; for(const [w,x] of V){const g=gap(k,w,m)+(k[0]===w[0]?0:.5); if(g<d){d=g; best=x}} memo.set(k,best); return best};
+  // 没打完的词：Nat → Natural，只对最常用的词
+  const FULL=new Set(DICT.origin.flat().flatMap(w=>fold(w).split(/[\s\-\/()]+/))), TOP=BEAN.slice().reverse().flatMap(k=>(COMMON[k]||'').split(';')).filter(w=>/^[A-Za-z\u00c0-\u024f]{4,}$/.test(w));
+  const rest=k=>k.length>=3&&!FULL.has(k)?TOP.find(w=>fold(w).startsWith(k)&&fold(w)!==k):null;
   let hit=null, tm=0;
-  const look=()=>{const v=f.origin.value, own=new Set([...(past.origin||[]).flatMap(w=>w.split(/\s+/)),...no].map(fold)), at=document.activeElement===f.origin?f.origin.selectionStart:-1; hit=null;
-    for(const m of v.matchAll(/[A-Za-z\u00c0-\u024f'’]{4,}/g)){const k=fold(m[0]), end=m.index+m[0].length; if(end===at||V.has(k)||OK.includes(k)||own.has(k)||(k.endsWith('s')&&V.has(k.slice(0,-1)))) continue;   // 光标还在词尾，说明没打完
-      const x=near(k); if(x){hit={from:m.index,to:end,was:m[0],v:m[0]===m[0].toUpperCase()?x.toUpperCase():x}; break}}
+  const look=()=>{const v=f.origin.value, own=new Set(no), at=document.activeElement===f.origin?f.origin.selectionStart:-1; hit=null;
+    for(const m of v.matchAll(/[A-Za-z\u00c0-\u024f'’\d]{3,}/g)){const k=fold(m[0]), end=m.index+m[0].length; if(/\d/.test(k)||end===at||V.has(k)||OK.includes(k)||own.has(k)||(k.endsWith('s')&&V.has(k.slice(0,-1)))) continue;   // 光标还在词尾，说明没打完
+      const x=rest(k)||(k.length>=4?near(k):null); if(x){hit={from:m.index,to:end,was:m[0],v:m[0]===m[0].toUpperCase()?x.toUpperCase():x}; break}}
     box2.hidden=!hit; if(hit){box2.children[0].textContent='「'+hit.was+'」是不是 '+hit.v+'？'; box2.children[1].setAttribute('aria-label','不改 '+hit.was)}};
   spell=()=>{clearTimeout(tm); if(hit&&f.origin.value.slice(hit.from,hit.to)!==hit.was){hit=null; box2.hidden=true} tm=setTimeout(look,400)};
   f.origin.addEventListener('blur',spell); box2.addEventListener('mousedown',e=>e.preventDefault());
@@ -796,18 +799,23 @@ if(!/Android/.test(navigator.userAgent)){
 // ---- 手机键盘：iPhone 弹出键盘时会把页面往上推，收起后不会推回来。这里记住输入前的位置，收起后滚回去
 if(matchMedia('(pointer:coarse)').matches){
   const typing=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|date|hidden)$/.test(e.type), vv=window.visualViewport;
-  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0;
+  let from=null, last=null, goal=null, ty=0, timers=[], bar=0, chk=0, chk2=0, mode=true;   // mode：滚动数值是按可见区域算（iPhone）还是按整页算，挪完没到位就换另一种
   const stop=()=>{goal=null; timers.forEach(clearTimeout); timers=[]}, put=()=>{if(goal!==null&&Math.abs(scrollY-goal)>1) scrollTo({top:goal,behavior:'instant'})};
   const main=document.querySelector('main'), box=()=>document.activeElement;
   // 把输入框挪到屏幕上 y 的位置；页面不够长就在底部临时垫高
   const css=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'style').get.call(f);   // f.style 是表单里名叫 style 的隐藏项，不能直接用
-  const moveTo=(i,y)=>{const to=scrollY+i.getBoundingClientRect().top-y, max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  const moveTo=(i,y)=>{const to=scrollY+i.getBoundingClientRect().top-y+(mode&&vv?vv.offsetTop:0), max=document.documentElement.scrollHeight-innerHeight; if(to>max) css.paddingBottom=parseFloat(getComputedStyle(f).paddingBottom)+to-max+'px'; scrollTo({top:Math.max(0,to),behavior:'instant'})};
+  // iPhone 弹出键盘时会把可见区域往下推，标签还贴在原来的顶部就会被推出屏幕：让它跟着可见区域的顶部走
+  const pin=()=>{const y=vv&&innerWidth<700&&f.classList.contains('typing')&&Math.abs((vv.scale||1)-1)<.05?Math.max(0,vv.offsetTop):0; main.style.transform=y>.5?'translateY('+y+'px)':''};
   // 键盘弹出后检查：被键盘或标签挡住才挪到标签下面，看得见就不动。屏幕太矮放不下时，先让标签滚走
-  const reveal=()=>{const i=box(); if(!typing(i)||innerWidth>=700) return;
-    const r=i.getBoundingClientRect(), t=vv?vv.offsetTop:0, b=t+(vv?vv.height:innerHeight), tight=document.body.classList.contains('tight'), m=Math.max(main.getBoundingClientRect().bottom,t), ch=SUGF.includes(i.name)?50:0;   // 有联想词的框，下面多留一条的位置
-    if(r.bottom+ch<=b-6&&r.top>=m-2) return;
+  const PILL=navigator.standalone?0:40;   // 在 Safari 里打开时，键盘上方还有一条网址
+  const reveal=again=>{pin(); const i=box(); if(!typing(i)||innerWidth>=700) return false;
+    const r=i.getBoundingClientRect(), t=vv?vv.offsetTop:0, b=t+(vv?vv.height:innerHeight)-(vv&&vv.height<innerHeight-120?PILL:0), tight=document.body.classList.contains('tight'), m=Math.max(main.getBoundingClientRect().bottom,t), ch=SUGF.includes(i.name)?50:0;   // 有联想词的框，下面多留一条的位置
+    if(r.bottom+ch<=b-6&&r.top>=m-2) return false;
     if(!tight&&b-m<26+r.height+ch+6){const h=main.offsetHeight; document.body.classList.add('tight'); main.style.marginBottom=h-main.offsetHeight+'px'; zoom()}   // 缩掉的高度用空白补上，下面的内容不会跳
-    moveTo(i,Math.max(main.getBoundingClientRect().bottom,t)+26)};
+    if(again===true) mode=!mode; moveTo(i,Math.max(main.getBoundingClientRect().bottom,t)+26); pin(); return true};
+  // iPhone 滚动后可见区域可能又变了，挪完再核对，直到真的看得见
+  const sure=(n=5,again)=>{clearTimeout(chk); if(reveal(again)&&n>1) chk=setTimeout(()=>sure(n-1,true),80)};
   // 标签对准正在填的字：大格子按光标所在的那一行，其他框按对应的字
   let zk=''; const PAIR=[['priceName','price'],['tBean','bean'],['tRoast','roast'],['tDate','date']];   // 说明和数字一起入镜
   zoom=()=>{const i=box(), n=now(), on=typing(i)&&innerWidth<700&&f.classList.contains('typing'); SLIDE.forEach((s,x)=>{if(!on||x!==n) s.classList.remove('zoom')}); if(!on){zk=''; return}
@@ -826,12 +834,12 @@ if(matchMedia('(pointer:coarse)').matches){
   document.addEventListener('selectionchange',()=>{if(box()===f.origin) zoom()});
   jump=i=>{if(!typing(i)||innerWidth>=700){i.focus(); return} if(from===null) from=goal!==null?goal:scrollY; moveTo(i,Math.max(main.getBoundingClientRect().bottom,vv?vv.offsetTop:0)+26); i.focus({preventScroll:true})};
   // 按钮条从屏幕下方升上来；如果页面已经在最底部、它本来就看得见，就不做动画
-  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); document.body.classList.remove('tight'); main.style.marginBottom=''; zoom(); size(); css.paddingBottom=''; if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
-  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); chk=setTimeout(()=>{reveal(); chk=setTimeout(reveal,400)},450); f.classList.add('typing'); zoom();   // 输入时底部按钮条不固定，免得被键盘顶上来
+  const act=document.querySelector('.act'), back=()=>{const off=act.getBoundingClientRect().top>=innerHeight-8; f.classList.remove('typing'); pin(); document.body.classList.remove('tight'); main.style.marginBottom=''; zoom(); size(); css.paddingBottom=''; if(off&&innerWidth<700){act.classList.add('rise'); bar=setTimeout(()=>act.classList.remove('rise'),400)}};
+  f.addEventListener('focusin',e=>{if(!typing(e.target)) return; act.classList.remove('rise'); clearTimeout(bar); clearTimeout(chk); clearTimeout(chk2); chk=setTimeout(()=>sure(),450); chk2=setTimeout(()=>sure(),900); f.classList.add('typing'); pin(); zoom();   // 输入时底部按钮条不固定，免得被键盘顶上来
     if(from===null) from=goal!==null?goal:scrollY; stop(); last=e.target});
   f.addEventListener('focusout',()=>setTimeout(()=>{
     if(typing(document.activeElement)) return;
-    clearTimeout(chk); clearTimeout(bar); bar=setTimeout(back,300);   // 等键盘收下去再放回来
+    clearTimeout(chk); clearTimeout(chk2); clearTimeout(bar); bar=setTimeout(back,300);   // 等键盘收下去再放回来
     if(from===null) return;
     // 中途换到别的输入框时，保证最后填的那个看得见
     const top=last.getBoundingClientRect().top+scrollY, lo=main.offsetHeight+(parseFloat(main.style.marginBottom)||0)+30, hi=innerHeight-document.querySelector('.act').offsetHeight-last.offsetHeight-10;
@@ -840,7 +848,7 @@ if(matchMedia('(pointer:coarse)').matches){
   },0));
   // 键盘上的「换行」：收起键盘（正在选拼音、或正选着联想词时不算）
   f.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229&&!e.defaultPrevented&&typing(e.target)&&e.target.tagName==='INPUT'){e.preventDefault(); e.target.blur()}});
-  if(vv) vv.addEventListener('resize',()=>{put(); setTimeout(reveal,60)});
+  if(vv){vv.addEventListener('resize',()=>{pin(); put(); setTimeout(()=>sure(),60)}); vv.addEventListener('scroll',pin); addEventListener('scroll',pin,{passive:true})}
   // 自己动手上下滑过页面，就停在滑到的地方
   addEventListener('touchstart',e=>{ty=e.touches[0].clientY; stop()},{passive:true});
   addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientY-ty)>12&&!(e.target.closest&&e.target.closest('#sug,#view'))) from=null},{passive:true});
