@@ -934,7 +934,11 @@ if(matchMedia('(pointer:coarse)').matches){
   // 轻点输入框（或它上面的标题）：自己接管。滑动、长按和已经在填的框都不管，照系统的来
   let tap=null;
   f.addEventListener('touchstart',e=>{const t=e.target, l=!typing(t)&&!t.closest('button,select,input,summary')&&t.closest('label'), i=typing(t)?t:l&&typing(l.control)?l.control:null; tap=i&&e.touches.length===1&&i!==box()&&!i.disabled&&phone()?{i,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
-  let sx=0, sy=0; addEventListener('touchstart',e=>{sx=e.touches[0].clientX; sy=e.touches[0].clientY; if(!tap&&!e.target.closest('button,select,input,textarea,label,summary,#sug')) commit()},{passive:true});
+  let sx=0, sy=0, bl=0; const busy='button,select,input:not(:disabled),textarea,label,summary,a,#sug,#view,#toast,dialog';
+  addEventListener('touchstart',e=>{sx=e.touches[0].clientX; sy=e.touches[0].clientY; const t=e.target; bl=e.touches.length===1&&typing(box())&&!(t.closest&&t.closest(busy))?Date.now():0},{passive:true});
+  addEventListener('touchmove',e=>{if(bl&&(e.touches.length>1||Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9)) bl=0},{passive:true});
+  addEventListener('touchcancel',()=>bl=0,{passive:true});
+  addEventListener('touchend',e=>{const t0=bl; bl=0; if(!t0||Date.now()-t0>500||!typing(box())) return; if(e.cancelable) e.preventDefault(); box().blur()},{passive:false});
   addEventListener('touchmove',e=>{if(sh&&Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>9) commit()},{passive:true});
   f.origin.addEventListener('touchend',()=>setTimeout(zoom,80)); f.origin.addEventListener('keyup',()=>zoom());
   f.addEventListener('touchmove',e=>{if(tap&&Math.hypot(e.touches[0].clientX-tap.x,e.touches[0].clientY-tap.y)>9) tap=null},{passive:true});
